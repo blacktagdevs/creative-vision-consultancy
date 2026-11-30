@@ -1,4 +1,4 @@
-// Payload validation for the admin's three resources. Each resource describes
+// Payload validation for the admin's three resources, plus the fixed page sections. Each resource describes
 // its fields once (see FIELDS below) and the same description serves create,
 // where required fields must be present, and edit, where only the fields sent
 // are checked but a required one still can't be blanked.
@@ -110,6 +110,9 @@ const TYPES = {
 
 const STATUS = { type: 'enum', label: 'Status', values: ['draft', 'published'] }
 
+/** The page sections she can edit; mirrored in migration 003 and app/lib/sections.ts. */
+export const SECTION_KEYS = ['home_intro', 'about_story', 'about_owner']
+
 export const FIELDS = {
   services: {
     category: { type: 'enum', label: 'Category', values: ['wedding', 'social_corporate'], required: true },
@@ -140,6 +143,15 @@ export const FIELDS = {
     attribution: { type: 'text', label: 'Name', max: 120, required: true },
     event_label: { type: 'text', label: 'Event', max: 120 },
     status: STATUS,
+  },
+  // A heading and text are required: the layout has a place for each, and an
+  // empty one would leave a hole on the page. No photo means the built-in one.
+  sections: {
+    eyebrow: { type: 'text', label: 'Small label', max: 80 },
+    title: { type: 'text', label: 'Heading', max: 120, required: true },
+    body: { type: 'text', label: 'Text', max: 2000, required: true },
+    image_url: { type: 'image', label: 'Photo' },
+    image_alt: { type: 'text', label: 'Photo description', max: 300 },
   },
 }
 

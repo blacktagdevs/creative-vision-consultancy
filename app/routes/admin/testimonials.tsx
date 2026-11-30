@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import type { Route } from './+types/testimonials'
 import { CapCounter } from '~/components/admin/CapCounter'
 import { ConfirmDialog } from '~/components/admin/ConfirmDialog'
@@ -6,7 +6,8 @@ import { Notice } from '~/components/admin/Notice'
 import { SortableList } from '~/components/admin/SortableList'
 import { UnsavedChangesGuard } from '~/components/admin/UnsavedChangesGuard'
 import { messageFor } from '~/components/admin/service/errors'
-import { NewTestimonialForm, TestimonialEditor, type DirtyReporter } from '~/components/admin/service/TestimonialEditor'
+import { NewTestimonialForm, TestimonialEditor } from '~/components/admin/service/TestimonialEditor'
+import { useUnsavedForms } from '~/lib/admin/dirty'
 import { useResourceList } from '~/lib/admin/useResourceList'
 import type { AdminTestimonial } from '~/lib/admin/types'
 
@@ -26,19 +27,10 @@ export default function TestimonialsScreen() {
   // `limit` is 0 until the list loads, so only call it full once it has.
   const full = !loading && count >= limit
 
-  // Rows (and the new-testimonial form) with unsaved edits, by id ('new' for
-  // the form). Each row is its own form, so the screen collects them to warn
-  // before she leaves, the way the gallery and service editors do.
-  const [unsaved, setUnsaved] = useState<ReadonlySet<string>>(new Set())
-  const reportDirty: DirtyReporter = useCallback((key, dirty) => {
-    setUnsaved((prev) => {
-      if (prev.has(key) === dirty) return prev
-      const next = new Set(prev)
-      if (dirty) next.add(key)
-      else next.delete(key)
-      return next
-    })
-  }, [])
+  // Each row (and the new-testimonial form, as 'new') is its own form, so the
+  // screen collects their unsaved edits to warn before she leaves, the way the
+  // gallery and service editors do.
+  const { anyUnsaved, report: reportDirty } = useUnsavedForms()
 
   function reorderList(ids: string[]) {
     setActionError('')
@@ -150,7 +142,7 @@ export default function TestimonialsScreen() {
         onConfirm={confirmDelete}
         onCancel={() => setToDelete(null)}
       />
-      <UnsavedChangesGuard when={unsaved.size > 0} />
+      <UnsavedChangesGuard when={anyUnsaved} />
     </>
   )
 }

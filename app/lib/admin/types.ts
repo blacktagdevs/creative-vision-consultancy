@@ -8,6 +8,14 @@ import type { Accent } from '~/lib/accent'
 
 export type Status = 'draft' | 'published'
 
+/** One of the fixed page sections (home intro, About's two), as the admin edits it. */
+export type { SectionKey } from '~/lib/sections'
+import type { PageSection, SectionKey } from '~/lib/sections'
+export interface AdminSection extends PageSection {
+  key: SectionKey
+  updated_at: string
+}
+
 export interface AdminService {
   id: string
   category: 'wedding' | 'social_corporate'

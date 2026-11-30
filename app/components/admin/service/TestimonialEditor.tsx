@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Field, TextArea, TextInput } from '~/components/admin/Field'
 import { Notice } from '~/components/admin/Notice'
 import { ShowOnSiteToggle } from '~/components/admin/ShowOnSiteToggle'
+import { useReportDirty, type DirtyReporter } from '~/lib/admin/dirty'
 import type { AdminTestimonial } from '~/lib/admin/types'
 import { messageFor } from './errors'
 
@@ -64,16 +65,6 @@ export function TestimonialFields({
       </div>
     </>
   )
-}
-
-/** Tells the screen whether a row has unsaved edits, so it can warn before
-    leaving. Pass a stable function: it's an effect dependency. */
-export type DirtyReporter = (key: string, dirty: boolean) => void
-
-/** Reports `dirty` under `key` while mounted, and clears it on unmount. */
-function useReportDirty(key: string, dirty: boolean, report?: DirtyReporter) {
-  useEffect(() => report?.(key, dirty), [key, dirty, report])
-  useEffect(() => () => report?.(key, false), [key, report])
 }
 
 /* One testimonial as an inline editor. Save is only on while this row has

@@ -2,6 +2,7 @@
 // it only ever returns published rows, in the order the owner arranged them.
 import { Router } from 'express'
 import { query } from '../db.js'
+import { SECTION_KEYS } from '../lib/validation.js'
 import { wrap } from '../lib/http.js'
 import { PHOTOS_SQL, portfolioListSql } from '../queries.js'
 
@@ -43,4 +44,15 @@ publicRouter.get('/testimonials', wrap(async (_req, res) => {
      FROM testimonials WHERE status = 'published' ORDER BY sort_order, created_at`
   )
   res.json({ testimonials: rows })
+}))
+
+// The fixed page sections, keyed by section: { home_intro: {...}, ... }. They
+// have no draft state; what she saves is what the site shows.
+publicRouter.get('/sections', wrap(async (_req, res) => {
+  const { rows } = await query('SELECT key, eyebrow, title, body, image_url, image_alt FROM page_sections')
+  const sections = {}
+  for (const { key, ...section } of rows) {
+    if (SECTION_KEYS.includes(key)) sections[key] = section
+  }
+  res.json({ sections })
 }))
