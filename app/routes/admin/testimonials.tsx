@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { Route } from './+types/testimonials'
 import { CapCounter } from '~/components/admin/CapCounter'
 import { ConfirmDialog } from '~/components/admin/ConfirmDialog'
 import { Notice } from '~/components/admin/Notice'
 import { SortableList } from '~/components/admin/SortableList'
+import { UnsavedChangesGuard } from '~/components/admin/UnsavedChangesGuard'
 import { messageFor } from '~/components/admin/service/errors'
-import { NewTestimonialForm, TestimonialEditor } from '~/components/admin/service/TestimonialEditor'
+import { NewTestimonialForm, TestimonialEditor, type DirtyReporter } from '~/components/admin/service/TestimonialEditor'
 import { useResourceList } from '~/lib/admin/useResourceList'
 import type { AdminTestimonial } from '~/lib/admin/types'
 
@@ -24,6 +25,20 @@ export default function TestimonialsScreen() {
   const [deleting, setDeleting] = useState(false)
   // `limit` is 0 until the list loads, so only call it full once it has.
   const full = !loading && count >= limit
+
+  // Rows (and the new-testimonial form) with unsaved edits, by id ('new' for
+  // the form). Each row is its own form, so the screen collects them to warn
+  // before she leaves, the way the gallery and service editors do.
+  const [unsaved, setUnsaved] = useState<ReadonlySet<string>>(new Set())
+  const reportDirty: DirtyReporter = useCallback((key, dirty) => {
+    setUnsaved((prev) => {
+      if (prev.has(key) === dirty) return prev
+      const next = new Set(prev)
+      if (dirty) next.add(key)
+      else next.delete(key)
+      return next
+    })
+  }, [])
 
   function reorderList(ids: string[]) {
     setActionError('')
@@ -111,6 +126,7 @@ export default function TestimonialsScreen() {
                   }}
                   onShown={(shown) => setShown(item, shown)}
                   onDelete={() => setToDelete(item)}
+                  onDirtyChange={reportDirty}
                 />
               </div>
             )}
@@ -120,7 +136,7 @@ export default function TestimonialsScreen() {
 
       {adding && (
         <div className="mt-6 border border-line bg-ivory-deep p-4 md:p-6">
-          <NewTestimonialForm onCreate={create} onDone={() => setAdding(false)} />
+          <NewTestimonialForm onCreate={create} onDone={() => setAdding(false)} onDirtyChange={reportDirty} />
         </div>
       )}
 
@@ -134,6 +150,7 @@ export default function TestimonialsScreen() {
         onConfirm={confirmDelete}
         onCancel={() => setToDelete(null)}
       />
+      <UnsavedChangesGuard when={unsaved.size > 0} />
     </>
   )
 }

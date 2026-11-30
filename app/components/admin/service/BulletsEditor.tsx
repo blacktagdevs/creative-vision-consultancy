@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Field, TextInput } from '~/components/admin/Field'
 import { MAX_BULLET_CHARS, MAX_BULLETS } from './draft'
 
@@ -6,9 +7,12 @@ type Props = {
   onChange: (next: string[]) => void
 }
 
-/* Each item is a plain input. Empty rows are allowed while editing and dropped on save. */
+/* Each item is a plain input. Empty rows are allowed while editing and dropped on save.
+   A row added with "Add item" takes the focus, so typing goes straight into it (with
+   focus left on the button, a space pressed it again and added another empty row). */
 export function BulletsEditor({ items, onChange }: Props) {
   const full = items.length >= MAX_BULLETS
+  const [added, setAdded] = useState<number | null>(null)
   return (
     <div className="flex flex-col gap-5">
       {items.map((text, i) => (
@@ -18,6 +22,7 @@ export function BulletsEditor({ items, onChange }: Props) {
               <TextInput
                 value={text}
                 maxLength={MAX_BULLET_CHARS}
+                autoFocus={i === added}
                 onChange={(e) => onChange(items.map((t, j) => (j === i ? e.target.value : t)))}
               />
             </Field>
@@ -35,7 +40,10 @@ export function BulletsEditor({ items, onChange }: Props) {
       <div className="flex flex-col gap-2">
         <button
           type="button"
-          onClick={() => onChange([...items, ''])}
+          onClick={() => {
+            setAdded(items.length)
+            onChange([...items, ''])
+          }}
           disabled={full}
           className="min-h-11 w-fit border border-warm-gray px-5 py-3 text-[11px] uppercase tracking-[0.25em] text-charcoal transition-colors hover:bg-ivory-deep disabled:opacity-50"
         >

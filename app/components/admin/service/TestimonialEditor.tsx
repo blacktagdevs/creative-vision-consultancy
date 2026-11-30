@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Field, TextArea, TextInput } from '~/components/admin/Field'
 import { Notice } from '~/components/admin/Notice'
 import { ShowOnSiteToggle } from '~/components/admin/ShowOnSiteToggle'
@@ -66,6 +66,16 @@ export function TestimonialFields({
   )
 }
 
+/** Tells the screen whether a row has unsaved edits, so it can warn before
+    leaving. Pass a stable function: it's an effect dependency. */
+export type DirtyReporter = (key: string, dirty: boolean) => void
+
+/** Reports `dirty` under `key` while mounted, and clears it on unmount. */
+function useReportDirty(key: string, dirty: boolean, report?: DirtyReporter) {
+  useEffect(() => report?.(key, dirty), [key, dirty, report])
+  useEffect(() => () => report?.(key, false), [key, report])
+}
+
 /* One testimonial as an inline editor. Save is only on while this row has
    changes, so the owner can see at a glance which rows are unsaved. */
 export function TestimonialEditor({
@@ -74,12 +84,14 @@ export function TestimonialEditor({
   onSave,
   onShown,
   onDelete,
+  onDirtyChange,
 }: {
   item: AdminTestimonial
   busy: boolean
   onSave: (patch: Record<string, unknown>) => Promise<void>
   onShown: (next: boolean) => void
   onDelete: () => void
+  onDirtyChange?: DirtyReporter
 }) {
   const [values, setValues] = useState<Values>(() => fromItem(item))
   const [errors, setErrors] = useState<Errors>({})
@@ -87,6 +99,7 @@ export function TestimonialEditor({
   const [saving, setSaving] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
   const dirty = Object.keys(changedFields(values, item)).length > 0
+  useReportDirty(item.id, dirty, onDirtyChange)
 
   const change = (patch: Partial<Values>) => {
     setValues((v) => ({ ...v, ...patch }))
@@ -149,14 +162,18 @@ export function TestimonialEditor({
 export function NewTestimonialForm({
   onCreate,
   onDone,
+  onDirtyChange,
 }: {
   onCreate: (body: object) => Promise<unknown>
   onDone: () => void
+  onDirtyChange?: DirtyReporter
 }) {
   const [values, setValues] = useState<Values>({ quote: '', name: '', event: '' })
   const [errors, setErrors] = useState<Errors>({})
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  // Anything typed counts until it's added (the form then closes) or cancelled.
+  useReportDirty('new', !saving && Object.values(values).some((v) => v.trim() !== ''), onDirtyChange)
 
   async function add(e: FormEvent) {
     e.preventDefault()
