@@ -82,7 +82,7 @@ Admin (magic-link session from `POST /admin/auth/request {email}`, emailed throu
   - Repo variables: `VITE_API_BASE_URL` points the build at the API, and `BASE_PATH=/` because the site sits at the domain root. (Without the variable it builds for the old project URL, `/creative-vision-consultancy/`.)
   - Cloudflare DNS for `cvconsultancy.co`: four `A` records on the apex to GitHub Pages (`185.199.108–111.153`) and `www` as a `CNAME` to `blacktagdevs.github.io`, all **DNS only** (grey cloud), so GitHub issues and renews the certificate. GitHub redirects the apex to `www`. The MX and TXT records are the client's Google Workspace mail; leave them alone.
   - The old domain, `creativevisionconsultancy.com`, is on Squarespace. Its redirect to `www.cvconsultancy.co` is set up there, not here.
-  - [scripts/assemble-pages.mjs](scripts/assemble-pages.mjs) lifts the prerendered pages beside the assets and copies the SPA fallback to `404.html`, so `/admin` and any other non-prerendered path loads the app.
+  - [scripts/assemble-pages.mjs](scripts/assemble-pages.mjs) lifts the prerendered pages beside the assets and copies the SPA fallback to `404.html`, so `/admin` and any other non-prerendered path loads the app. It also writes `robots.txt` (keeps crawlers out of `/admin`) and `sitemap.xml`, which lists exactly the pages that build prerendered, so each published gallery is in it from the next rebuild on.
 
 ## Content notes
 
