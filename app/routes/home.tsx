@@ -3,13 +3,14 @@ import type { Route } from './+types/home'
 import { CtaBand } from '~/components/CtaBand'
 import { SectionText } from '~/components/SectionText'
 import { Testimonials } from '~/components/Testimonials'
-import { getJson, type PortfolioItem, type Testimonial } from '~/lib/api'
+import { getJson, type PortfolioItem, type Service, type Testimonial } from '~/lib/api'
 import { pageMeta } from '~/lib/site'
 import { ACCENT, accentOf } from '~/lib/accent'
 import { asset } from '~/lib/asset'
 import { sized } from '~/lib/image'
 import { live } from '~/lib/live'
 import { loadSections, sectionImage } from '~/lib/sections'
+import { FALLBACK_IMAGES, serviceSummary } from '~/lib/services'
 
 export const meta: Route.MetaFunction = () =>
   pageMeta(
@@ -20,12 +21,18 @@ export const meta: Route.MetaFunction = () =>
 
 // Content for the page: read at build time (prerender) and again in the browser.
 async function load() {
-  const [portfolio, reviews, sections] = await Promise.all([
+  const [portfolio, reviews, sections, features] = await Promise.all([
     getJson<{ items: PortfolioItem[] }>('/portfolio'),
     getJson<{ testimonials: Testimonial[] }>('/testimonials'),
     loadSections(),
+    getJson<{ services: Service[] }>('/home-features'),
   ])
-  return { portfolio: portfolio.items.slice(0, 6), testimonials: reviews.testimonials, intro: sections.home_intro }
+  return {
+    portfolio: portfolio.items.slice(0, 6),
+    testimonials: reviews.testimonials,
+    intro: sections.home_intro,
+    featured: features.services,
+  }
 }
 
 export const loader = load
@@ -47,34 +54,8 @@ const GRID_SLOTS = [
   'md:col-span-12 aspect-[4/3] md:aspect-[21/9]',
 ]
 
-const TEASERS = [
-  {
-    title: 'Weddings',
-    body: 'Full planning, partial planning, and month-of coordination — from vision to execution.',
-    href: '/services#weddings',
-    image: asset('/images/couple-garden.webp'),
-    alt: 'Bride and groom embracing in a garden, her veil catching the light',
-  },
-  {
-    title: 'Social & Corporate',
-    body: 'Birthdays, brand events, and corporate gatherings produced with calm leadership.',
-    href: '/services#social-corporate',
-    // IMAGE: swap with a real CVC social/corporate event photo
-    image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1200&q=80',
-    alt: 'An evening celebration table set with candles and flowers',
-  },
-  {
-    title: 'Consulting',
-    body: 'One-on-one sessions for the planner who wants direction without full service.',
-    href: '/services#consulting',
-    // IMAGE: swap with a real CVC consulting/detail photo
-    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200&q=80',
-    alt: 'Event details arranged on a styled table',
-  },
-]
-
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { portfolio, testimonials, intro } = loaderData
+  const { portfolio, testimonials, intro, featured } = loaderData
   const introImage = sectionImage('home_intro', intro)
   return (
     <>
@@ -117,30 +98,38 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      {/* SERVICES TEASER */}
-      <section className="gutter bg-ivory-deep py-28 lg:py-36">
-        <div className="mx-auto max-w-[1320px]">
-          <p className="label mb-6">— Services</p>
-          <h2 className="section-title">A practice built around presence and precision.</h2>
-          <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-12">
-            {TEASERS.map((t) => (
-              <Link key={t.title} to={t.href} className="group block">
-                <div className="mb-7 aspect-[3/4] overflow-hidden">
-                  <img
-                    src={t.image}
-                    alt={t.alt}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                    loading="lazy"
-                  />
-                </div>
-                <h3 className="mb-3 text-[28px]">{t.title}</h3>
-                <p className="mb-5 text-[14px] leading-[1.7] text-warm-gray-deep">{t.body}</p>
-                <span className="link-underline">View Packages →</span>
-              </Link>
-            ))}
+      {/* SERVICES — three of her services, picked in admin → Home page. Each
+          card takes its name, wording and photo from the service itself. */}
+      {featured.length > 0 && (
+        <section className="gutter bg-ivory-deep py-28 lg:py-36">
+          <div className="mx-auto max-w-[1320px]">
+            <p className="label mb-6">— Services</p>
+            <h2 className="section-title">A practice built around presence and precision.</h2>
+            <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-12">
+              {featured.map((s, i) => {
+                const image = s.image_url
+                  ? { src: sized(s.image_url, 'thumb'), alt: s.name }
+                  : FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]
+                return (
+                  <Link key={s.id} to={`/services#${s.slug}`} className="group block">
+                    <div className="mb-7 aspect-[3/4] overflow-hidden">
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        loading="lazy"
+                      />
+                    </div>
+                    <h3 className="mb-3 text-[28px]">{s.name}</h3>
+                    <p className="mb-5 line-clamp-3 text-[14px] leading-[1.7] text-warm-gray-deep">{serviceSummary(s)}</p>
+                    <span className="link-underline">View Details →</span>
+                  </Link>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* PORTFOLIO */}
       {portfolio.length > 0 && (

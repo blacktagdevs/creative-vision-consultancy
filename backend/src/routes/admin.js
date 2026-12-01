@@ -2,7 +2,7 @@
 // galleries and testimonials. They share one shape (list, create, edit, delete,
 // reorder, publish/unpublish), so the routes are generated from RESOURCES
 // rather than written out three times. Portfolio photos, the fixed page
-// sections and uploads have their own routes below.
+// sections, the home page service cards and uploads have their own routes below.
 //
 // Caps (LIMITS) are checked inside the create transaction under an advisory
 // lock, so two quick clicks on "Add" can't both squeeze past the limit.
@@ -17,7 +17,7 @@ import { wrap } from '../lib/http.js'
 import { requireAdmin } from '../lib/auth.js'
 import { deleteImages, imagesConfigured, ourImageId, uploadImage } from '../lib/images.js'
 import {
-  SECTION_KEYS, ValidationError, slugify, uuidList, uuidParam, validateFields, validatePhoto,
+  SECTION_KEYS, ValidationError, isUuid, slugify, uuidList, uuidParam, validateFields, validatePhoto,
 } from '../lib/validation.js'
 import { PHOTOS_SQL, portfolioListSql } from '../queries.js'
 
@@ -370,6 +370,51 @@ adminRouter.patch('/sections/:key', wrap(async (req, res) => {
     await purgeUnreferencedImages([before.image_url])
   }
   res.json(after)
+}))
+
+// ---------------------------------------------------------------------------
+// Home page service cards — three slots, each pointing at one of her services.
+// She picks the services; the cards take their wording and photo from them.
+// ---------------------------------------------------------------------------
+
+const HOME_FEATURE_SLOTS = 3
+
+// GET /admin/home-features — the service picked for each slot (null if none).
+adminRouter.get('/home-features', wrap(async (_req, res) => {
+  const { rows } = await query('SELECT slot, service_id FROM home_features')
+  const bySlot = new Map(rows.map((r) => [r.slot, r.service_id]))
+  const service_ids = Array.from({ length: HOME_FEATURE_SLOTS }, (_, i) => bySlot.get(i + 1) ?? null)
+  res.json({ service_ids })
+}))
+
+// PUT /admin/home-features { service_ids: [a, b, c] } — all three at once, so
+// swapping two cards is one save. Each must be a different, published service.
+adminRouter.put('/home-features', wrap(async (req, res) => {
+  const ids = req.body?.service_ids
+  if (!Array.isArray(ids) || ids.length !== HOME_FEATURE_SLOTS) {
+    throw new ValidationError(`Pick ${HOME_FEATURE_SLOTS} services`)
+  }
+  if (!ids.every(isUuid)) throw new ValidationError('Pick a service for every card')
+  if (new Set(ids).size !== ids.length) throw new ValidationError('Pick a different service for each card')
+
+  await withTransaction(async (client) => {
+    // Locks the picked services so one can't be unpublished mid-save.
+    const { rows } = await client.query(
+      `SELECT id FROM services WHERE id = ANY($1::uuid[]) AND status = 'published' FOR SHARE`,
+      [ids]
+    )
+    if (rows.length !== ids.length) {
+      throw new ValidationError('Pick services that are showing on the website')
+    }
+    for (const [i, id] of ids.entries()) {
+      await client.query(
+        `INSERT INTO home_features (slot, service_id) VALUES ($1, $2)
+         ON CONFLICT (slot) DO UPDATE SET service_id = EXCLUDED.service_id, updated_at = now()`,
+        [i + 1, id]
+      )
+    }
+  })
+  res.json({ service_ids: ids })
 }))
 
 // POST /admin/upload { data, kind } — a base64 image data URI (already shrunk

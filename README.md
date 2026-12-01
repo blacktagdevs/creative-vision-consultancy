@@ -11,7 +11,7 @@ The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. T
 
 ## How content gets to the site
 
-The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)** and **testimonials (max 8)** from the admin at `/admin`. She can also edit the wording and photo of three **fixed page sections**: the home page's "A Full-Service Studio" section (admin → Home page) and the About page's two sections (admin → About page). Those sections can't be added to or removed. Everything else is hard-coded. Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
+The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)** and **testimonials (max 8)** from the admin at `/admin`. She can also edit the wording and photo of three **fixed page sections**: the home page's "A Full-Service Studio" section (admin → Home page) and the About page's two sections (admin → About page). Those sections can't be added to or removed. On the home page she also picks which three of her services the service cards show; each card takes its name, first paragraph and photo from that service. Everything else is hard-coded. Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
 
 1. She saves a change in the admin. The API writes it to Postgres.
 2. **Visitors see it on their next page load.** Every page is prerendered, then re-fetches its content from the public API in the browser (`clientLoader` + [app/lib/live.ts](app/lib/live.ts)), the same way Craft Cart works. If the API can't be reached, the page keeps its prerendered content.
@@ -55,7 +55,7 @@ The backend suite runs against a real Postgres. It refuses to run unless the dat
 
 ## API
 
-Public (published rows only, in the owner's order): `GET /services`, `GET /portfolio`, `GET /portfolio/:slug`, `GET /testimonials`, and `GET /sections` (the fixed page sections, keyed by section).
+Public (published rows only, in the owner's order): `GET /services`, `GET /portfolio`, `GET /portfolio/:slug`, `GET /testimonials`, `GET /sections` (the fixed page sections, keyed by section), and `GET /home-features` (the services picked for the home page cards, in card order; empty or draft picks are left out).
 
 Admin (magic-link session from `POST /admin/auth/request {email}`, emailed through Loops):
 
@@ -68,6 +68,7 @@ Admin (magic-link session from `POST /admin/auth/request {email}`, emailed throu
 | `PUT /admin/portfolio/:id/photos/order`, `PATCH …/photos/:photoId {alt}` | Photo order and descriptions |
 | `accent` on a gallery | One of `blush`, `sage`, `champagne`, `dusk`, `clay` (default `blush`). Tints its card on `/gallery`, its page header and its home tile. Tones live in `app/app.css` and [app/lib/accent.ts](app/lib/accent.ts) |
 | `GET /admin/sections`, `PATCH /admin/sections/:key` | The fixed page sections (`home_intro`, `about_story`, `about_owner`): small label, heading, text (blank line = new paragraph), photo and its description. No create or delete. A section with no photo shows the site's built-in one (`BUILT_IN` in [app/lib/sections.ts](app/lib/sections.ts)), or the portrait placeholder on About |
+| `GET /admin/home-features`, `PUT /admin/home-features {service_ids}` | The three home page service cards. The PUT sets all three at once (so two cards can swap) and needs three different published services. Deleting a picked service empties its card |
 | `POST /admin/upload {data, kind}` | Base64 image to Cloudflare Images (`503` if not configured) |
 
 ## Deploy
@@ -98,7 +99,7 @@ Admin (magic-link session from `POST /admin/auth/request {email}`, emailed throu
 
 - [x] Backend: schema, caps, ordering, photos, Cloudflare Images, auth (51 tests)
 - [x] Public pages: Home, About, Services, Gallery + gallery pages, Inquire; responsive, prerendered
-- [x] Admin UI (login, dashboard, galleries with photos and color, services, testimonials, Home and About page sections)
+- [x] Admin UI (login, dashboard, galleries with photos and color, services, testimonials, Home and About page sections, home page service cards)
 - [x] Railway: Postgres + API deployed, real brief content seeded (services published, galleries as drafts)
 - [x] GitHub Pages: deploying from Actions, live at the project URL
 - [x] Cloudflare Images: keys on Railway, image sizes created, upload/resize/delete verified
