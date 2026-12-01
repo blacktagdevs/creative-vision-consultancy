@@ -84,10 +84,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       {/* INTRO — wording and photo are hers to edit (admin → Home page) */}
-      <section className="gutter mx-auto grid max-w-[1320px] items-center gap-16 py-28 md:grid-cols-2 lg:gap-28 lg:py-40">
+      <section className="gutter mx-auto grid max-w-[1320px] items-center gap-10 py-16 md:grid-cols-2 lg:gap-24 lg:py-24">
         <div>
           <SectionText section={intro} />
-          <Link to="/about" className="link-underline mt-10 inline-block">
+          <Link to="/about" className="link-underline mt-6 inline-block">
             Our Story →
           </Link>
         </div>
@@ -101,11 +101,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       {/* SERVICES — three of her services, picked in admin → Home page. Each
           card takes its name, wording and photo from the service itself. */}
       {featured.length > 0 && (
-        <section className="gutter bg-ivory-deep py-28 lg:py-36">
+        <section className="gutter bg-ivory-deep py-16 lg:py-24">
           <div className="mx-auto max-w-[1320px]">
             <p className="label mb-6">— Services</p>
             <h2 className="section-title">A practice built around presence and precision.</h2>
-            <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-12">
+            <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-10">
               {featured.map((s, i) => {
                 const image = s.image_url
                   ? { src: sized(s.image_url, 'thumb'), alt: s.name }
@@ -133,7 +133,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {/* PORTFOLIO */}
       {portfolio.length > 0 && (
-        <section className="pt-28 lg:pt-36">
+        <section className="pt-16 lg:pt-24">
           <div className="gutter mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-6">
             <div>
               <p className="label mb-6">— Selected Work</p>
@@ -143,7 +143,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               View the Gallery →
             </Link>
           </div>
-          <div className="gutter mt-16 grid gap-4 md:grid-cols-12 md:gap-6">
+          <div className="gutter mt-10 grid gap-4 md:grid-cols-12 md:gap-6">
             {portfolio.map((p, i) => (
               <Link key={p.id} to={`/gallery/${p.slug}`} className={`group relative overflow-hidden ${ACCENT[accentOf(p.accent)].bg} ${GRID_SLOTS[i]}`}>
                 {p.cover_url && (

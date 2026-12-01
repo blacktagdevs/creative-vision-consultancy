@@ -32,7 +32,7 @@ export default function Gallery({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHeader eyebrow="Portfolio" title="Gallery" lede={INTRO} />
-      <section className="gutter mx-auto max-w-[1320px] py-24 lg:py-32">
+      <section className="gutter mx-auto max-w-[1320px] py-12 lg:py-16">
         {items.length === 0 ? (
           <p className="text-center text-warm-gray-deep">New work is on its way.</p>
         ) : (

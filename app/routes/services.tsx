@@ -51,8 +51,8 @@ export default function Services({ loaderData }: Route.ComponentProps) {
         if (items.length === 0) return null
         return (
           <div key={cat.key}>
-            {ci > 0 && <div className="mx-auto my-12 h-px w-20 bg-rose" />}
-            <section id={cat.id} className="scroll-mt-20 px-4 pb-10 pt-28 text-center sm:pt-36">
+            {ci > 0 && <div className="mx-auto my-6 h-px w-20 bg-rose" />}
+            <section id={cat.id} className="scroll-mt-20 px-4 pb-4 pt-14 text-center sm:pt-20">
               <p className="label mb-5">{cat.label}</p>
               <h2 className="text-[clamp(44px,6vw,80px)] leading-none">{cat.title}</h2>
             </section>
@@ -91,7 +91,7 @@ function ServiceTier({
   return (
     <article
       id={s.slug}
-      className="gutter mx-auto grid max-w-[1320px] scroll-mt-20 items-center gap-12 py-14 md:grid-cols-2 md:gap-16 md:py-20 lg:gap-24"
+      className="gutter mx-auto grid max-w-[1320px] scroll-mt-20 items-center gap-10 py-10 md:grid-cols-2 md:gap-16 md:py-14 lg:gap-24"
     >
       <div className={`aspect-[4/5] overflow-hidden ${flip ? 'md:order-2' : ''}`}>
         <img src={image.src} alt={image.alt} className="h-full w-full object-cover" loading="lazy" />

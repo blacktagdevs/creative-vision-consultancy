@@ -39,14 +39,14 @@ export default function Inquire({ loaderData }: Route.ComponentProps) {
         title="Let’s Begin"
         lede="We look forward to creating something unforgettable with you."
       />
-      <section className="gutter mx-auto max-w-[900px] py-20 lg:py-28">
+      <section className="gutter mx-auto max-w-[900px] py-10 lg:py-14">
         {chosen && (
-          <p className="label mb-10 text-center">
+          <p className="label mb-6 text-center">
             Inquiring about <span className="text-charcoal">{chosen.name}</span>
           </p>
         )}
         <InquiryEmbed />
-        <p className="mx-auto mt-14 max-w-[56ch] text-center text-[14px] leading-[1.8] text-warm-gray-deep">
+        <p className="mx-auto mt-10 max-w-[56ch] text-center text-[14px] leading-[1.8] text-warm-gray-deep">
           We intentionally take on a limited number of events to ensure exceptional service. Submitting an inquiry
           does not guarantee availability.
         </p>
