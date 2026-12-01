@@ -93,7 +93,7 @@ export default function Dashboard() {
         </Card>
 
         <Card title="Home page" to="/admin/home-page">
-          <p className="text-[15px] text-ink">The “A Full-Service Studio” section: its words and photo.</p>
+          <p className="text-[15px] text-ink">The “A Full-Service Studio” section, and which services the three cards show.</p>
         </Card>
 
         <Card title="About page" to="/admin/about-page">

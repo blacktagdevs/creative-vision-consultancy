@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Notice } from '~/components/admin/Notice'
 import { SectionEditor } from '~/components/admin/SectionEditor'
 import { UnsavedChangesGuard } from '~/components/admin/UnsavedChangesGuard'
 import { ApiError, apiGet } from '~/lib/admin/api'
 import { useAdminContext } from '~/lib/admin/context'
-import { useUnsavedForms } from '~/lib/admin/dirty'
+import { useUnsavedForms, type DirtyReporter } from '~/lib/admin/dirty'
 import type { AdminSection, SectionKey } from '~/lib/admin/types'
 
 export type SectionSlot = { key: SectionKey; heading: string; where: string }
@@ -18,12 +18,15 @@ export function PageSectionsScreen({
   intro,
   path,
   slots,
+  after,
 }: {
   title: string
   intro: string
   /** The public page, for the "View on website" link. */
   path: string
   slots: SectionSlot[]
+  /** More editors below the sections, sharing the unsaved-changes warning. */
+  after?: (report: DirtyReporter) => ReactNode
 }) {
   const { token, onUnauthorized } = useAdminContext()
   const [sections, setSections] = useState<AdminSection[] | null>(null)
@@ -80,6 +83,7 @@ export function PageSectionsScreen({
               />
             )
           })}
+          {after?.(report)}
         </div>
       )}
 
