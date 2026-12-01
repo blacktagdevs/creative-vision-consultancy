@@ -37,7 +37,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
     <>
       <PageHeader eyebrow="Our Story" title="About" lede="Care, precision, and respect for the story being told." />
 
-      <section className="gutter mx-auto grid max-w-[1320px] items-center gap-16 py-28 md:grid-cols-2 lg:gap-28 lg:py-36">
+      <section className="gutter mx-auto grid max-w-[1320px] items-center gap-10 py-14 md:grid-cols-2 lg:gap-24 lg:py-20">
         <div className="aspect-[4/5] overflow-hidden">
           {storyImage && <img src={storyImage.src} alt={storyImage.alt} className="h-full w-full object-cover" />}
         </div>
@@ -46,8 +46,8 @@ export default function About({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <section className="gutter bg-ivory-deep py-28 lg:py-36">
-        <div className="mx-auto grid max-w-[1320px] items-center gap-16 md:grid-cols-2 lg:gap-28">
+      <section className="gutter bg-ivory-deep py-14 lg:py-20">
+        <div className="mx-auto grid max-w-[1320px] items-center gap-10 md:grid-cols-2 lg:gap-24">
           <div className="md:order-2">
             {ownerImage ? (
               <div className="aspect-[4/5] overflow-hidden">

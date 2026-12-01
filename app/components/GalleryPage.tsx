@@ -19,7 +19,7 @@ export function GalleryPage({ item, photos, next }: GalleryData) {
 
   return (
     <>
-      <section className={`gutter pb-16 pt-36 text-center sm:pb-20 sm:pt-44 ${tone.bg}`}>
+      <section className={`gutter pb-12 pt-32 text-center sm:pb-14 sm:pt-36 ${tone.bg}`}>
         <Link to="/gallery" className={`label mb-7 inline-block hover:text-charcoal ${tone.deep}`}>
           ← Gallery
         </Link>
@@ -36,7 +36,7 @@ export function GalleryPage({ item, photos, next }: GalleryData) {
         )}
       </section>
 
-      <section className="gutter py-16 lg:py-24">
+      <section className="gutter py-10 lg:py-14">
         {/* CSS columns: a masonry that keeps each photo's own proportions. */}
         <ul className="mx-auto max-w-[1440px] columns-1 gap-4 sm:columns-2 lg:columns-3 lg:gap-6">
           {photos.map((p, i) => (
@@ -57,7 +57,7 @@ export function GalleryPage({ item, photos, next }: GalleryData) {
       </section>
 
       {next && nextTone && (
-        <section className={`gutter py-20 text-center ${nextTone.bg}`}>
+        <section className={`gutter py-14 text-center ${nextTone.bg}`}>
           <p className={`label mb-5 ${nextTone.deep}`}>Next</p>
           <Link to={`/gallery/${next.slug}`} className="display text-[clamp(32px,4vw,52px)] leading-tight hover:underline hover:decoration-1 hover:underline-offset-8">
             {next.title} →

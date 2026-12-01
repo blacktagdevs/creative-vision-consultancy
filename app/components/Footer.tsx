@@ -5,7 +5,7 @@ import { Logo } from './Logo'
 export function Footer() {
   const social = Object.entries(SITE.social).filter(([, url]) => url)
   return (
-    <footer className="gutter border-t border-line pb-12 pt-20 text-[13px] text-warm-gray-deep">
+    <footer className="gutter border-t border-line pb-10 pt-14 text-[13px] text-warm-gray-deep">
       <div className="mx-auto grid max-w-[1320px] gap-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo className="h-16" />
@@ -35,7 +35,7 @@ export function Footer() {
           <span>{SITE.reach}</span>
         </div>
       </div>
-      <p className="mx-auto mt-16 max-w-[1320px] text-[11px] tracking-[0.12em]">
+      <p className="mx-auto mt-12 max-w-[1320px] text-[11px] tracking-[0.12em]">
         © {new Date().getFullYear()} {SITE.name}
       </p>
     </footer>

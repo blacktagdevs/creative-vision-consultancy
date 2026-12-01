@@ -10,8 +10,8 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
   const t = items[Math.min(i, items.length - 1)]
 
   return (
-    <section className="gutter py-32 text-center sm:py-48" aria-roledescription="carousel" aria-label="Client reviews">
-      <p className="label mb-10">— Kind Words</p>
+    <section className="gutter py-16 text-center sm:py-24" aria-roledescription="carousel" aria-label="Client reviews">
+      <p className="label mb-8">— Kind Words</p>
       <figure key={t.id} className="animate-[fade_0.6s_ease]">
         <blockquote className="display mx-auto mb-10 max-w-[28ch] text-[clamp(26px,3.5vw,44px)] italic leading-[1.4]">
           “{t.quote}”
@@ -22,7 +22,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
         </figcaption>
       </figure>
       {items.length > 1 && (
-        <div className="mt-12 flex justify-center gap-1">
+        <div className="mt-8 flex justify-center gap-1">
           {items.map((item, n) => (
             <button
               key={item.id}
