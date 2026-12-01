@@ -92,6 +92,14 @@ export default function Dashboard() {
           )}
         </Card>
 
+        <Card title="Home page" to="/admin/home-page">
+          <p className="text-[15px] text-ink">The “A Full-Service Studio” section: its words and photo.</p>
+        </Card>
+
+        <Card title="About page" to="/admin/about-page">
+          <p className="text-[15px] text-ink">Its two sections, including the owner’s portrait.</p>
+        </Card>
+
         <section className="flex flex-col border border-line bg-ivory-deep p-6 md:p-8" aria-labelledby="inquiries-heading">
           <h2 id="inquiries-heading" className="text-[28px] leading-tight">
             Inquiries
@@ -122,7 +130,7 @@ export default function Dashboard() {
 }
 
 function Card({ title, to, children }: { title: string; to: string; children: ReactNode }) {
-  const headingId = `${title.toLowerCase()}-heading`
+  const headingId = `${title.toLowerCase().replace(/\s+/g, '-')}-heading`
   return (
     <section className="flex flex-col border border-line bg-ivory p-6 md:p-8" aria-labelledby={headingId}>
       <h2 id={headingId} className="text-[28px] leading-tight">

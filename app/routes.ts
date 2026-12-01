@@ -27,6 +27,8 @@ export default (async () => {
       route('services', 'routes/admin/services.tsx'),
       route('services/:id', 'routes/admin/service-edit.tsx'),
       route('testimonials', 'routes/admin/testimonials.tsx'),
+      route('home-page', 'routes/admin/home-page.tsx'),
+      route('about-page', 'routes/admin/about-page.tsx'),
     ]),
   ]
 })() satisfies RouteConfig

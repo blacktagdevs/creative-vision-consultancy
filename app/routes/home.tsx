@@ -1,13 +1,15 @@
 import { Link } from 'react-router'
 import type { Route } from './+types/home'
 import { CtaBand } from '~/components/CtaBand'
+import { SectionText } from '~/components/SectionText'
 import { Testimonials } from '~/components/Testimonials'
 import { getJson, type PortfolioItem, type Testimonial } from '~/lib/api'
-import { pageMeta, SITE } from '~/lib/site'
+import { pageMeta } from '~/lib/site'
 import { ACCENT, accentOf } from '~/lib/accent'
 import { asset } from '~/lib/asset'
 import { sized } from '~/lib/image'
 import { live } from '~/lib/live'
+import { loadSections, sectionImage } from '~/lib/sections'
 
 export const meta: Route.MetaFunction = () =>
   pageMeta(
@@ -18,11 +20,12 @@ export const meta: Route.MetaFunction = () =>
 
 // Content for the page: read at build time (prerender) and again in the browser.
 async function load() {
-  const [portfolio, reviews] = await Promise.all([
+  const [portfolio, reviews, sections] = await Promise.all([
     getJson<{ items: PortfolioItem[] }>('/portfolio'),
     getJson<{ testimonials: Testimonial[] }>('/testimonials'),
+    loadSections(),
   ])
-  return { portfolio: portfolio.items.slice(0, 6), testimonials: reviews.testimonials }
+  return { portfolio: portfolio.items.slice(0, 6), testimonials: reviews.testimonials, intro: sections.home_intro }
 }
 
 export const loader = load
@@ -71,7 +74,8 @@ const TEASERS = [
 ]
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { portfolio, testimonials } = loaderData
+  const { portfolio, testimonials, intro } = loaderData
+  const introImage = sectionImage('home_intro', intro)
   return (
     <>
       {/* HERO — the photo is a portrait with the bride centred, so the words sit
@@ -98,27 +102,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      {/* INTRO */}
+      {/* INTRO — wording and photo are hers to edit (admin → Home page) */}
       <section className="gutter mx-auto grid max-w-[1320px] items-center gap-16 py-28 md:grid-cols-2 lg:gap-28 lg:py-40">
         <div>
-          <p className="label mb-6">— A Full-Service Studio</p>
-          <h2 className="section-title">Curated celebrations, thoughtfully planned.</h2>
-          <p className="max-w-[48ch] text-[17px] leading-[1.75] text-ink">
-            {SITE.name} is a full-service wedding and event management company serving weddings, social, and
-            corporate events. From intimate gatherings to large-scale celebrations, we transform your vision into a
-            seamless, thoughtfully curated experience that feels personal, intentional, and unforgettable.
-          </p>
+          <SectionText section={intro} />
           <Link to="/about" className="link-underline mt-10 inline-block">
             Our Story →
           </Link>
         </div>
         <div className="aspect-[4/5] overflow-hidden">
-          <img
-            src={asset('/images/bride-robe-window.webp')}
-            alt="A bride in a tulle robe seated by a sunlit window"
-            className="h-full w-full object-cover"
-            loading="lazy"
-          />
+          {introImage && (
+            <img src={introImage.src} alt={introImage.alt} className="h-full w-full object-cover" loading="lazy" />
+          )}
         </div>
       </section>
 

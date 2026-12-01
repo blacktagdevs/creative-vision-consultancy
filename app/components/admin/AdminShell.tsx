@@ -7,6 +7,8 @@ const TABS = [
   { to: '/admin/galleries', label: 'Galleries', end: false },
   { to: '/admin/services', label: 'Services', end: false },
   { to: '/admin/testimonials', label: 'Testimonials', end: false },
+  { to: '/admin/home-page', label: 'Home page', end: false },
+  { to: '/admin/about-page', label: 'About page', end: false },
 ]
 
 type Props = {

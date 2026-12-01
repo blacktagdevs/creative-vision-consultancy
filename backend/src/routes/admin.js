@@ -1,8 +1,8 @@
 // Admin API for the three things the owner manages: services, portfolio
 // galleries and testimonials. They share one shape (list, create, edit, delete,
 // reorder, publish/unpublish), so the routes are generated from RESOURCES
-// rather than written out three times. Portfolio photos and uploads have their
-// own routes below.
+// rather than written out three times. Portfolio photos, the fixed page
+// sections and uploads have their own routes below.
 //
 // Caps (LIMITS) are checked inside the create transaction under an advisory
 // lock, so two quick clicks on "Add" can't both squeeze past the limit.
@@ -17,7 +17,7 @@ import { wrap } from '../lib/http.js'
 import { requireAdmin } from '../lib/auth.js'
 import { deleteImages, imagesConfigured, ourImageId, uploadImage } from '../lib/images.js'
 import {
-  ValidationError, slugify, uuidList, uuidParam, validateFields, validatePhoto,
+  SECTION_KEYS, ValidationError, slugify, uuidList, uuidParam, validateFields, validatePhoto,
 } from '../lib/validation.js'
 import { PHOTOS_SQL, portfolioListSql } from '../queries.js'
 
@@ -82,7 +82,9 @@ async function purgeUnreferencedImages(urls) {
   const { rows } = await query(
     `SELECT image_url FROM portfolio_photos WHERE image_url = ANY($1::text[])
      UNION
-     SELECT image_url FROM services WHERE image_url = ANY($1::text[])`,
+     SELECT image_url FROM services WHERE image_url = ANY($1::text[])
+     UNION
+     SELECT image_url FROM page_sections WHERE image_url = ANY($1::text[])`,
     [candidates]
   )
   const stillUsed = new Set(rows.map((r) => r.image_url))
@@ -324,12 +326,58 @@ adminRouter.patch('/portfolio/:id/photos/:photoId', wrap(async (req, res) => {
 // Uploads
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Page sections — fixed slots, edited in place. There is deliberately no
+// create or delete: each page always has exactly its sections.
+// ---------------------------------------------------------------------------
+
+const SECTION_COLS = 'key, eyebrow, title, body, image_url, image_alt, updated_at'
+
+// GET /admin/sections — all of them, in the order the pages show them.
+adminRouter.get('/sections', wrap(async (_req, res) => {
+  const { rows } = await query(`SELECT ${SECTION_COLS} FROM page_sections`)
+  rows.sort((a, b) => SECTION_KEYS.indexOf(a.key) - SECTION_KEYS.indexOf(b.key))
+  res.json({ sections: rows })
+}))
+
+// PATCH /admin/sections/:key — only the fields sent. A replaced or removed
+// photo is deleted from storage once the change has committed.
+adminRouter.patch('/sections/:key', wrap(async (req, res) => {
+  const { key } = req.params
+  if (!SECTION_KEYS.includes(key)) return res.status(404).json({ error: 'Not found' })
+  const data = validateFields('sections', req.body, { partial: true, allowInline: inlineAllowed() })
+
+  const result = await withTransaction(async (client) => {
+    const { rows: [before] } = await client.query(
+      `SELECT ${SECTION_COLS} FROM page_sections WHERE key = $1 FOR UPDATE`,
+      [key]
+    )
+    if (!before) return null
+    const cols = Object.keys(data)
+    if (cols.length === 0) return { before, after: before }
+    const sets = cols.map((c, i) => `${c} = $${i + 2}`)
+    const { rows: [after] } = await client.query(
+      `UPDATE page_sections SET ${sets.join(', ')}, updated_at = now() WHERE key = $1 RETURNING ${SECTION_COLS}`,
+      [key, ...Object.values(data)]
+    )
+    return { before, after }
+  })
+
+  // Migration 003 creates every key, so a missing row means it hasn't run.
+  if (!result) return res.status(404).json({ error: 'Not found' })
+  const { before, after } = result
+  if (before.image_url && before.image_url !== after.image_url) {
+    await purgeUnreferencedImages([before.image_url])
+  }
+  res.json(after)
+}))
+
 // POST /admin/upload { data, kind } — a base64 image data URI (already shrunk
 // in the browser) stored in Cloudflare Images, tagged project=cvc. 503 when it
 // isn't configured; the admin then keeps the data URI inline.
 adminRouter.post('/upload', wrap(async (req, res) => {
   if (!imagesConfigured()) return res.status(503).json({ error: 'Image storage is not configured' })
-  const folder = req.body?.kind === 'services' ? 'services' : 'portfolio'
+  const folder = ['services', 'pages'].includes(req.body?.kind) ? req.body.kind : 'portfolio'
   const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/i.exec(req.body?.data || '')
   if (!m) return res.status(400).json({ error: 'Expected a JPEG, PNG or WebP image' })
   const buffer = Buffer.from(m[2], 'base64')

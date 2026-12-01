@@ -8,7 +8,7 @@ export type UploadedImage = { url: string; width: number; height: number }
 // size, so the public grid can reserve space before the image loads.
 export async function uploadImageFile(
   file: File,
-  kind: 'services' | 'portfolio',
+  kind: 'services' | 'portfolio' | 'pages',
   token: string
 ): Promise<UploadedImage> {
   const { dataUrl, width, height } = await fileToDataUrl(file)
