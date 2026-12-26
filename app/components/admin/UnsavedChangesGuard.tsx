@@ -6,7 +6,20 @@ import { ConfirmDialog } from './ConfirmDialog'
    client-side route change, which beforeunload never sees, so the router's
    blocker asks first with the site's own dialog. Closing or reloading the tab
    can only be stopped by the browser's prompt. */
-export function UnsavedChangesGuard({ when }: { when: boolean }) {
+type Props = {
+  when: boolean
+  /** For something other than unsaved edits, such as an upload still running. */
+  title?: string
+  body?: string
+  confirmLabel?: string
+}
+
+export function UnsavedChangesGuard({
+  when,
+  title = 'Leave without saving?',
+  body = 'You have changes on this page that haven’t been saved. If you leave now, they’ll be lost.',
+  confirmLabel = 'Leave without saving',
+}: Props) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) => when && currentLocation.pathname !== nextLocation.pathname
   )
@@ -21,9 +34,9 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
   return (
     <ConfirmDialog
       open={blocker.state === 'blocked'}
-      title="Leave without saving?"
-      body="You have changes on this page that haven’t been saved. If you leave now, they’ll be lost."
-      confirmLabel="Leave without saving"
+      title={title}
+      body={body}
+      confirmLabel={confirmLabel}
       tone="danger"
       onConfirm={() => blocker.proceed?.()}
       onCancel={() => blocker.reset?.()}

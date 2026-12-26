@@ -79,6 +79,7 @@ jobs:
           npx --yes wait-on@8 -t 30000 http://localhost:8080/health
       - run: npm ci
       - run: npm run typecheck
+      - run: npm test
       - name: Build as GitHub Pages will serve it
         run: npm run build:pages
         env:

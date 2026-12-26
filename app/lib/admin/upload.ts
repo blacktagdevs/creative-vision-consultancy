@@ -33,7 +33,14 @@ export function fileToDataUrl(
     reader.onerror = () => reject(new Error('Could not read that file.'))
     reader.onload = () => {
       const img = new Image()
-      img.onerror = () => reject(new Error('That file is not a valid image.'))
+      img.onerror = () =>
+        reject(
+          new Error(
+            /\.hei[cf]$/i.test(file.name)
+              ? 'This browser can’t open iPhone HEIC photos. Add it from your iPhone or from Safari, or save it as a JPG first.'
+              : 'That file is not a valid image.'
+          )
+        )
       img.onload = () => {
         const scale = Math.min(1, maxDim / Math.max(img.width, img.height))
         const width = Math.round(img.width * scale)

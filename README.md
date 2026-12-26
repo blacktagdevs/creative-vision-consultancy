@@ -11,7 +11,7 @@ The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. T
 
 ## How content gets to the site
 
-The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)** and **testimonials (max 8)** from the admin at `/admin`. She can also edit the wording and photo of three **fixed page sections**: the home page's "A Full-Service Studio" section (admin → Home page) and the About page's two sections (admin → About page). Those sections can't be added to or removed. On the home page she also picks which three of her services the service cards show; each card takes its name, first paragraph and photo from that service. Everything else is hard-coded. Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
+The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)** and **testimonials (max 8)** from the admin at `/admin`. She can also edit the wording and photo of three **fixed page sections**: the home page's "A Full-Service Studio" section (admin → Home page) and the About page's two sections (admin → About page). Those sections can't be added to or removed. On the home page she also picks which three of her services the service cards show; each card takes its name, first paragraph and photo from that service. Everything else is hard-coded. Gallery photos are added many at a time: each one uploads on its own and is saved as it arrives, so a photo that fails (or a closed tab) doesn't cost her the others ([app/lib/admin/photo-queue.ts](app/lib/admin/photo-queue.ts)). Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
 
 1. She saves a change in the admin. The API writes it to Postgres.
 2. **Visitors see it on their next page load.** Every page is prerendered, then re-fetches its content from the public API in the browser (`clientLoader` + [app/lib/live.ts](app/lib/live.ts)), the same way Craft Cart works. If the API can't be reached, the page keeps its prerendered content.
@@ -49,6 +49,7 @@ The admin is at http://localhost:5173/admin. Sign in with an address from `ADMIN
 ```bash
 cd backend && createdb cvc_test && npm run test:migrate && npm test
 npm run typecheck   # site
+npm test            # site: the admin's photo upload queue
 ```
 
 The backend suite runs against a real Postgres. It refuses to run unless the database name contains "test", because it truncates every table.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import type { Route } from './+types/gallery-edit'
 import { ConfirmDialog } from '~/components/admin/ConfirmDialog'
 import { Field, Select, TextArea, TextInput } from '~/components/admin/Field'
@@ -14,6 +14,7 @@ import { CATEGORY_OPTIONS, PHOTO_LIMIT, photoCountText, photosGoToo } from '~/co
 import { PhotoTile } from '~/components/admin/gallery/PhotoTile'
 import { ApiError, apiDelete, apiGet, apiPatch, apiPost, apiPut } from '~/lib/admin/api'
 import { useAdminContext } from '~/lib/admin/context'
+import { runPhotoQueue, type PhotoFailure, type QueuedPhoto } from '~/lib/admin/photo-queue'
 import { uploadImageFile } from '~/lib/admin/upload'
 import type { AdminGallery, AdminPhoto } from '~/lib/admin/types'
 import type { Accent } from '~/lib/accent'
@@ -40,6 +41,7 @@ export default function GalleryScreen() {
   const { id = '' } = useParams()
   const { token, onUnauthorized } = useAdminContext()
   const navigate = useNavigate()
+  const { hash } = useLocation()
 
   const [gallery, setGallery] = useState<AdminGallery | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading')
@@ -62,8 +64,10 @@ export default function GalleryScreen() {
   })
   const [photoError, setPhotoError] = useState('')
   const [photoNotice, setPhotoNotice] = useState('')
-  const [progress, setProgress] = useState('')
-  const [uploading, setUploading] = useState(false)
+  // How far the current batch has got; null when nothing is uploading.
+  const [upload, setUpload] = useState<{ finished: number; total: number } | null>(null)
+  const [failures, setFailures] = useState<PhotoFailure[]>([])
+  const uploadStop = useRef<AbortController | null>(null)
   const [working, setWorking] = useState(false)
   const [toRemove, setToRemove] = useState<AdminPhoto | null>(null)
   const [confirmDeleteGallery, setConfirmDeleteGallery] = useState(false)
@@ -101,6 +105,15 @@ export default function GalleryScreen() {
     setState('loading')
     void load()
   }, [load])
+
+  // Leaving the page stops the upload. Photos already added stay in the gallery.
+  useEffect(() => () => uploadStop.current?.abort(), [id])
+
+  // "Add photos" and a new gallery link straight to the photos. They only exist
+  // once the gallery has loaded, so the browser can't jump there by itself.
+  useEffect(() => {
+    if (state === 'ready' && hash === '#photos') document.getElementById('photos')?.scrollIntoView()
+  }, [state, hash])
 
   const photos = gallery?.photos ?? []
   const coverId = gallery ? (gallery.cover_photo_id ?? photos[0]?.id ?? null) : null
@@ -146,6 +159,7 @@ export default function GalleryScreen() {
   const published = g.status === 'published'
   const slugShown = f.slug.trim() || '(made from the title)'
   const room = Math.max(0, PHOTO_LIMIT - photos.length)
+  const uploading = upload !== null
   const busy = working || uploading
 
   async function patch(body: object) {
@@ -219,48 +233,46 @@ export default function GalleryScreen() {
   }
 
   async function addFiles(files: File[]) {
-    setPhotoError('')
-    setPhotoNotice('')
     if (room === 0) {
+      setPhotoNotice('')
       setPhotoError(`This gallery already has ${PHOTO_LIMIT} photos. Remove one to add another.`)
       return
     }
-    const batch = files.slice(0, room)
-    const skipped = files.length - batch.length
-    setUploading(true)
-    const done: { image_url: string; alt: null; width: number; height: number }[] = []
-    let failure = ''
-    for (let i = 0; i < batch.length; i++) {
-      setProgress(`Uploading ${i + 1} of ${batch.length}…`)
-      try {
-        const up = await uploadImageFile(batch[i], 'portfolio', token)
-        done.push({ image_url: up.url, alt: null, width: up.width, height: up.height })
-      } catch (err) {
-        const e = guard(err)
-        failure = `“${batch[i].name}” could not be uploaded: ${e.message}`
-        break
-      }
+    const batch = files.slice(0, room).map((file) => ({ id: crypto.randomUUID(), file }))
+    await uploadPhotos(batch, files.length - batch.length)
+  }
+
+  async function uploadPhotos(batch: QueuedPhoto[], skipped = 0) {
+    setPhotoError('')
+    setPhotoNotice('')
+    // A retry takes its photos off the list; the rest stay until she deals with them.
+    setFailures((cur) => cur.filter((f) => !batch.some((p) => p.id === f.photo.id)))
+    setUpload({ finished: 0, total: batch.length })
+    const stop = new AbortController()
+    uploadStop.current = stop
+    // Being signed out fails every remaining photo the same way, so stop there.
+    const sessionGuard = (err: unknown): never => {
+      if (err instanceof ApiError && err.status === 401) stop.abort()
+      throw guard(err)
     }
-    try {
-      if (done.length > 0) {
-        setProgress('Saving photos…')
-        const res = await apiPost<{ item: AdminGallery }>(`/admin/portfolio/${id}/photos`, { add: done }, token).catch((err) => {
-          throw guard(err)
-        })
+    const { added, failures: failed } = await runPhotoQueue(batch, {
+      signal: stop.signal,
+      upload: (file) => uploadImageFile(file, 'portfolio', token).catch(sessionGuard),
+      save: async (images) => {
+        const add = images.map((im) => ({ image_url: im.url, alt: null, width: im.width, height: im.height }))
+        const res = await apiPost<{ item: AdminGallery }>(`/admin/portfolio/${id}/photos`, { add }, token).catch(sessionGuard)
         applyItem(res.item)
-      }
-      const parts: string[] = []
-      if (done.length > 0) parts.push(`Added ${done.length} ${done.length === 1 ? 'photo' : 'photos'}.`)
-      if (skipped > 0)
-        parts.push(`${skipped} ${skipped === 1 ? 'photo was' : 'photos were'} skipped because a gallery holds up to ${PHOTO_LIMIT}.`)
-      if (parts.length) setPhotoNotice(parts.join(' '))
-      if (failure) setPhotoError(done.length > 0 ? `${failure} The photos before it were added.` : failure)
-    } catch (err) {
-      setPhotoError(`The photos could not be saved: ${messageOf(err)}`)
-    } finally {
-      setUploading(false)
-      setProgress('')
-    }
+      },
+      onProgress: (finished) => setUpload({ finished, total: batch.length }),
+    })
+    if (stop.signal.aborted) return // she left, or was signed out
+    setUpload(null)
+    setFailures((cur) => [...cur, ...failed])
+    const parts: string[] = []
+    if (added > 0) parts.push(`Added ${added} ${added === 1 ? 'photo' : 'photos'}.`)
+    if (skipped > 0)
+      parts.push(`${skipped} ${skipped === 1 ? 'photo was' : 'photos were'} left out because a gallery holds up to ${PHOTO_LIMIT}.`)
+    setPhotoNotice(parts.join(' '))
   }
 
   async function makeCover(photoId: string) {
@@ -451,7 +463,7 @@ export default function GalleryScreen() {
       </section>
 
       {/* Photos */}
-      <section className="mt-8 border border-line bg-ivory p-6 md:p-8" aria-labelledby="photos-heading">
+      <section id="photos" className="mt-8 scroll-mt-6 border border-line bg-ivory p-6 md:p-8" aria-labelledby="photos-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 id="photos-heading" className="text-[28px] leading-tight">
             Photos
@@ -471,13 +483,21 @@ export default function GalleryScreen() {
             disabled={room === 0 || working}
             onFiles={addFiles}
             onReject={(m) => setPhotoError(m)}
-            title={room === 0 ? 'This gallery is full' : 'Drag photos here'}
-            hint={room === 0 ? `Remove a photo to add another (${PHOTO_LIMIT} at most).` : `or tap to choose. You can add ${room} more.`}
+            title={room === 0 ? 'This gallery is full' : 'Add photos'}
+            hint={room === 0 ? `Remove a photo to add another (${PHOTO_LIMIT} at most).` : `Drag them here, or tap to choose. Pick as many as you like at once: there’s room for ${room} more.`}
           />
-          {progress && (
-            <p className="mt-3 text-[15px] text-charcoal" role="status">
-              {progress}
-            </p>
+          {upload && (
+            <div className="mt-3">
+              <p className="text-[15px] text-charcoal" role="status">
+                {upload.finished} of {upload.total} done
+              </p>
+              <progress
+                value={upload.finished}
+                max={upload.total}
+                aria-label="Photos uploaded"
+                className="mt-2 block h-1 w-full appearance-none bg-line [&::-moz-progress-bar]:bg-charcoal [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-charcoal [&::-webkit-progress-value]:transition-[width]"
+              />
+            </div>
           )}
         </div>
 
@@ -488,6 +508,26 @@ export default function GalleryScreen() {
           {photoError && (
             <Notice tone="error" onDismiss={() => setPhotoError('')}>
               {photoError}
+            </Notice>
+          )}
+          {failures.length > 0 && (
+            <Notice tone="error" onDismiss={() => setFailures([])}>
+              <p>{failures.length === 1 ? 'This photo wasn’t added:' : `These ${failures.length} photos weren’t added:`}</p>
+              <ul className="mt-2 space-y-1">
+                {failures.map(({ photo, message }) => (
+                  <li key={photo.id} className="break-words">
+                    <span className="font-medium">{photo.file.name}</span>: {message}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => uploadPhotos(failures.map((f) => f.photo))}
+                disabled={busy}
+                className="mt-1 min-h-11 text-[14px] text-charcoal underline underline-offset-4 disabled:opacity-50"
+              >
+                Try again
+              </button>
             </Notice>
           )}
         </div>
@@ -554,7 +594,14 @@ export default function GalleryScreen() {
         onCancel={() => setConfirmDeleteGallery(false)}
       />
       {/* Not while a delete is under way: it navigates away on purpose. */}
-      <UnsavedChangesGuard when={dirty && !working} />
+      <UnsavedChangesGuard
+        when={(dirty || uploading) && !working}
+        {...(uploading && {
+          title: 'Stop uploading?',
+          body: `Your photos are still uploading. If you leave now, the ones that haven’t finished won’t be added.${dirty ? ' Your unsaved changes will be lost too.' : ''}`,
+          confirmLabel: 'Leave this page',
+        })}
+      />
     </>
   )
 }

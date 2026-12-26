@@ -16,6 +16,11 @@ type Props = {
   className?: string
 }
 
+// Browsers other than Safari report no type for an iPhone's HEIC photo, so go by
+// the name too. Letting it through means it gets an explanation (see
+// fileToDataUrl) rather than disappearing from the batch.
+const isPhoto = (f: File) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name)
+
 /**
  * A drop target that looks like one at rest, not only once a file is over it.
  * Shared by the service photo field and the gallery uploader.
@@ -41,7 +46,8 @@ export function ImageDropzone({
   const browse = () => inputRef.current?.click()
 
   function take(list: FileList | null) {
-    const images = Array.from(list || []).filter((f) => f.type.startsWith('image/'))
+    const files = Array.from(list || [])
+    const images = files.filter(isPhoto)
     if (images.length === 0) {
       onReject?.(
         multiple
@@ -51,6 +57,10 @@ export function ImageDropzone({
       return
     }
     onFiles(multiple ? images : images.slice(0, 1))
+    const others = files.length - images.length
+    if (multiple && others > 0) {
+      onReject?.(`${others} ${others === 1 ? 'file was' : 'files were'} left out because ${others === 1 ? 'it isn’t a photo' : 'they aren’t photos'}.`)
+    }
   }
 
   const frame = dragging
