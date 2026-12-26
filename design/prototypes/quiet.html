@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiet motion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&family=Inter:wght@300;400&display=swap"><link rel="stylesheet" href="base.css">
+<style>
+nav{position:fixed;inset:0 0 auto;z-index:9;display:flex;justify-content:space-between;align-items:center;padding-block:18px;color:#fff;transition:background .5s,color .5s,padding .5s var(--ease)}
+nav img{height:52px;filter:brightness(0) invert(1);transition:filter .5s}nav ul{display:flex;gap:40px;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+nav.on{background:rgb(250 247 242/.95);color:var(--char);padding-block:10px;box-shadow:0 1px var(--line)}nav.on img{filter:none}
+nav li a{padding-bottom:6px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease)}nav li a:hover,nav li:first-child a{background-size:100% 1px}
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--char);color:#fff}
+.hero .pic{position:absolute;inset:0}.hero .pic img{object-position:50% 22%}.m .hero .pic img{animation:arrive 2.8s var(--ease) both}@keyframes arrive{from{transform:scale(1.14)}}
+.hero .sh{position:absolute;inset:0;background:linear-gradient(20deg,rgb(0 0 0/.72),rgb(0 0 0/.2) 40%,transparent 65%),linear-gradient(rgb(0 0 0/.4),transparent 20%)}
+.hero .tx{position:absolute;inset:auto 0 0;padding-bottom:clamp(56px,9vh,96px)}h1{font-size:clamp(42px,6.5vw,92px);line-height:1.04;max-width:13ch;margin:24px 0 44px}h1 em{color:#e3c6ba}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,96px);align-items:center;padding-block:clamp(64px,8vw,104px)}
+h2{font-size:clamp(34px,4vw,56px);line-height:1.1;max-width:18ch;margin:24px 0 32px}.two p.t{max-width:50ch;font-size:17px;line-height:1.75;color:var(--ink);margin-bottom:28px}
+.tall{aspect-ratio:4/5}.sv{background:var(--deep);padding-block:clamp(64px,8vw,104px)}.c3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px}
+.c3 .ph{aspect-ratio:3/4;margin-bottom:28px}.c3 h3{font-size:28px;margin-bottom:12px}.c3 p{font-size:14px;line-height:1.7;color:var(--gray);margin-bottom:20px}
+.zoom img{transition:transform 1.4s var(--ease)}@media(hover:hover){a:hover .zoom img{transform:scale(1.05)}}
+.hd{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:end;padding-top:clamp(64px,8vw,104px)}.hd h2{margin-bottom:0}
+.mos{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-top:40px}.mos a{position:relative;display:block}.mos .cap{position:absolute;inset:auto 0 0;padding:64px 20px 20px;color:#fff;background:linear-gradient(transparent,rgb(0 0 0/.5));font-size:22px}
+@media(hover:hover){.mos .cap{clip-path:inset(100% 0 0);transition:clip-path .7s var(--ease)}.mos a:hover .cap,.mos a:focus-visible .cap{clip-path:inset(0)}}
+.a{grid-column:span 7;aspect-ratio:4/3}.b{grid-column:span 5}.c{grid-column:span 4;aspect-ratio:3/4}.mos .wipe{height:100%}
+.say{padding-block:clamp(72px,9vw,120px);text-align:center}.say blockquote{font-size:clamp(26px,3.5vw,44px);font-style:italic;line-height:1.4;max-width:28ch;margin:32px auto}
+.cta{background:var(--char);color:var(--ivory);text-align:center;padding-block:clamp(72px,9vw,120px);--fill:var(--ivory);--over:var(--char)}.cta h2{font-size:clamp(38px,5vw,68px);margin:0 auto 36px}
+@media(max-width:760px){nav ul{display:none}.two,.c3{grid-template-columns:1fr}.mos{grid-template-columns:1fr;gap:16px}.mos a{grid-column:auto;aspect-ratio:4/5}}
+</style></head><body>
+<nav class="g"><a href="#top" aria-label="Top"><img src="img/logo.png" alt="Creative Vision Consultancy"></a><ul><li><a href="#top">Home</a></li><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#work">Gallery</a></li><li><a href="#inquire">Inquire</a></li></ul></nav>
+<main id="top">
+<section class="hero"><div class="pic" id="pic"><img class="fit" src="img/hero-floral-arch.webp" alt="A bride beneath a floral arch of lavender and pink blooms" fetchpriority="high"></div><div class="sh"></div>
+<div class="tx g"><p class="lab" data-r style="color:#fff;--at:300ms">Atlanta · Nationwide</p><h1 data-lines style="--at:350ms">Transforming visions into <em>extraordinary</em> experiences.</h1><a class="btn" href="#inquire" data-r style="--fill:#fff;--over:#1a1a1a;--at:900ms">Inquire here</a></div></section>
+<section class="g w two" id="about"><div><p class="lab" data-r>— A full-service studio</p><h2 data-lines>Curated celebrations, thoughtfully planned.</h2><p class="t" data-r style="--at:200ms">Creative Vision Consultancy is a full-service wedding and event management company serving weddings, social, and corporate events. From intimate gatherings to large-scale celebrations, we transform your vision into a seamless, thoughtfully curated experience that feels personal, intentional, and unforgettable.</p><a class="lnk" href="#work" data-r style="--at:300ms">Our story →</a></div>
+<div class="tall"><div class="wipe settle"><div class="settle" ><img class="fit" src="img/bride-robe-window.webp" alt="A bride in a tulle robe by a window"></div></div></div></section>
+<section class="sv g" id="services"><div class="w"><p class="lab" data-r>— Services</p><h2 data-lines>A practice built around presence and precision.</h2><div class="c3" id="cards"></div></div></section>
+<section id="work"><div class="g w hd"><div><p class="lab" data-r>— Selected work</p><h2 data-lines>A selection of recent celebrations.</h2></div><a class="lnk" href="gallery.html" data-r>View the gallery →</a></div><div class="g mos" id="mos"></div></section>
+<section class="g say"><p class="lab" data-r>— Kind words</p><blockquote class="d" data-lines>A client’s own words go here, arriving one line at a time so each is read.</blockquote><p class="lab" data-r style="--at:500ms">— Placeholder for a real review</p></section>
+<section class="g cta" id="inquire"><h2 data-lines>Let’s create something unforgettable.</h2><a class="btn" href="#top" data-r style="--at:300ms">Begin your inquiry</a></section>
+</main>
+<script>
+cards.innerHTML=[['Full Planning','couple-garden','Full-service planning is for clients who want comprehensive support from start to finish with every detail thoughtfully managed.'],['Partial Planning','bride-robe-smile','Partial planning is ideal for clients who have begun the planning process and need professional guidance to refine details.'],['Month-of Coordination','portrait','For clients who have planned their event and need professional oversight to ensure everything runs smoothly.']].map(([n,i,t],k)=>`<a href="#services"><div class="ph"><div class="wipe settle" style="--at:${k*140}ms"><div class="settle zoom"><img class="fit" src="img/${i}.webp" alt=""></div></div></div><div data-r style="--at:${k*140+200}ms"><h3>${n}</h3><p>${t}</p><span class="lnk">View details →</span></div></a>`).join('')
+mos.innerHTML=[['a','arch','The floral arch'],['b','kiss','A quiet moment'],['c','roses','White garden roses'],['c','laugh','The getting-ready hour'],['c','florals','Lilac and larkspur']].map(([c,i,t],k)=>`<a href="gallery.html" class="${c}"><div class="wipe" style="--at:${k%3*120}ms"><div class="settle zoom"><img class="fit" src="img/${i}.webp" alt=""></div></div><span class="cap d">${t}</span></a>`).join('')
+</script><script src="motion.js"></script><script>
+{const nav=document.querySelector('nav');const f=()=>nav.classList.toggle('on',scrollY>innerHeight-90);addEventListener('scroll',f,{passive:true});f()
+const pic=document.getElementById('pic');if(!calm)track(pic.parentElement,({top,vh})=>{pic.style.transform=`translate3d(0,${(clamp(-top/vh)*18).toFixed(2)}%,0)`})}
+</script></body></html>

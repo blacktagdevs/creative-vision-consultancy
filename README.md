@@ -1,6 +1,6 @@
 # Creative Vision Consultancy — Website
 
-The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. The client chose **Direction A (Editorial Luxe)** with **Direction C's heading font (Fraunces)**. The three original drafts are kept for reference in [design/drafts/](design/drafts/).
+The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. The client chose **Direction A (Editorial Luxe)** with **Direction C's heading font (Fraunces)**. The three original drafts are kept for reference in [design/drafts/](design/drafts/). Motion prototypes for the next round (not part of the live site) are in [design/prototypes/](design/prototypes/): serve that folder and open `index.html`.
 
 | | |
 |---|---|
