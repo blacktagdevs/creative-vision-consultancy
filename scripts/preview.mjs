@@ -31,7 +31,12 @@ function send(res, file, status = 200) {
 }
 
 createServer((req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  let path
+  try {
+    path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  } catch {
+    return res.writeHead(400).end() // a malformed address, like "/%"
+  }
   if (path === base.slice(0, -1)) return res.writeHead(301, { Location: base }).end()
   if (!path.startsWith(base)) return send(res, join(root, '404.html'), 404)
 

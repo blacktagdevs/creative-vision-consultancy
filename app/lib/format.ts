@@ -39,3 +39,20 @@ export function formatEventMonth(date: string | null) {
 export function eventLine(item: { event_date: string | null; location: string | null }) {
   return [formatEventMonth(item.event_date), item.location].filter(Boolean).join(', ')
 }
+
+/**
+ * Splits a gallery's description into prose and "Label: value" lines, which is
+ * how she credits an event ("Photographer: Sam Jasper").
+ */
+export function storyAndCredits(text: string | null) {
+  const credits: { label: string; value: string }[] = []
+  const story = (text || '')
+    .split('\n')
+    .filter((line) => {
+      const m = /^\s*([A-Z][A-Za-z&/ ]{1,23}):\s+(\S.*?)\s*$/.exec(line)
+      if (m) credits.push({ label: m[1], value: m[2] })
+      return !m
+    })
+    .join('\n')
+  return { story: paragraphs(story), credits }
+}

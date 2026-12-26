@@ -4,7 +4,7 @@ import { CtaBand } from '~/components/CtaBand'
 import { FilmStrip } from '~/components/FilmStrip'
 import { lines, rise, Wipe, Words } from '~/components/Motion'
 import { ACCENT, accentOf } from '~/lib/accent'
-import { eventLine, paragraphs } from '~/lib/format'
+import { formatEventMonth, storyAndCredits } from '~/lib/format'
 import type { GalleryData } from '~/lib/gallery-detail'
 import { sized } from '~/lib/image'
 
@@ -15,7 +15,13 @@ export function LivingGalleryPage({ item, photos, next }: GalleryData) {
   const close = useCallback(() => setOpen(null), [])
   const tone = ACCENT[accentOf(item.accent)]
   const nextTone = next ? ACCENT[accentOf(next.accent)] : null
-  const line = eventLine(item)
+  const { story, credits } = storyAndCredits(item.summary)
+  const when = formatEventMonth(item.event_date)
+  const facts = [
+    ...(when ? [{ label: 'Date', value: when }] : []),
+    ...(item.location ? [{ label: 'Venue', value: item.location }] : []),
+    ...credits,
+  ]
 
   return (
     <>
@@ -28,17 +34,22 @@ export function LivingGalleryPage({ item, photos, next }: GalleryData) {
             <h1 className="text-[clamp(46px,6vw,96px)] leading-none" {...lines()}>
               <Words>{item.title}</Words>
             </h1>
-            {line && (
-              <p className={`mt-5 text-[15px] ${tone.deep}`} {...rise(200)}>
-                {line}
-              </p>
-            )}
-            {item.summary && (
-              <div className="mt-6 max-w-[46ch] space-y-4 text-[17px] leading-[1.7] text-ink" {...rise(250)}>
-                {paragraphs(item.summary).map((p, i) => (
+            {story.length > 0 && (
+              <div className="mt-6 max-w-[46ch] space-y-4 text-[17px] leading-[1.7] text-ink" {...rise(200)}>
+                {story.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
               </div>
+            )}
+            {facts.length > 0 && (
+              <dl className="mt-8 max-w-[520px] text-[15px] leading-snug" {...rise(300)}>
+                {facts.map((f) => (
+                  <div key={f.label} className="grid grid-cols-[7.5rem_1fr] gap-4 border-t border-charcoal/15 py-3">
+                    <dt className={tone.deep}>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
           </div>
         </div>

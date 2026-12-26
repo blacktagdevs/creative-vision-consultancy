@@ -62,14 +62,6 @@ export interface GalleryWithPhotos extends PortfolioItem {
 
 /** GET a public endpoint. Throws on anything but 2xx so a bad build fails loudly. */
 export async function getJson<T>(path: string): Promise<T> {
-  if (import.meta.env.VITE_SAMPLE_CONTENT) {
-    const { withSamples } = await import('./sample-content')
-    return (await withSamples(path, () => fetchJson(path))) as T
-  }
-  return fetchJson<T>(path)
-}
-
-async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`)
   if (!res.ok) {
     const err = new Error(`GET ${path} answered ${res.status}`) as Error & { status?: number }

@@ -12,15 +12,18 @@ import { sectionImage, type PageSection } from '~/lib/sections'
 import { FALLBACK_IMAGES, serviceSummary } from '~/lib/services'
 import type { HomeData } from '~/routes/home'
 
+// Her first galleries each get a full screen; the next ones drift past the intro.
+const PANELS = 4
+
 // The "Into focus" home page. Everything she edits in the admin still feeds
 // it: the intro's words and photo, her three service cards, her galleries.
 export function FocusHome({ portfolio, testimonials, intro, featured }: HomeData) {
   return (
     <>
       <Opening />
-      <Statement intro={intro} />
+      <Statement intro={intro} covers={portfolio.filter((p) => p.cover_url).slice(PANELS)} />
       {featured.length > 0 && <Practice services={featured} />}
-      <Work items={portfolio.filter((p) => p.cover_url).slice(0, 4)} />
+      <Work items={portfolio.filter((p) => p.cover_url).slice(0, PANELS)} />
       <Testimonials items={testimonials} />
       <CtaBand />
     </>
@@ -123,7 +126,7 @@ function Opening() {
 
 // Her intro, large, lighting up word by word as it's read, with photos
 // drifting past at different speeds.
-function Statement({ intro }: { intro: PageSection }) {
+function Statement({ intro, covers }: { intro: PageSection; covers: PortfolioItem[] }) {
   const section = useRef<HTMLElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const photos = useRef<HTMLDivElement>(null)
@@ -144,8 +147,8 @@ function Statement({ intro }: { intro: PageSection }) {
 
   const floats = [
     image ?? { src: asset('/images/beading.webp'), alt: 'Beaded detail on a bridal robe' },
-    { src: asset('/images/roses.webp'), alt: 'A bouquet of white garden roses' },
-    { src: asset('/images/florals.webp'), alt: 'Pink roses and larkspur' },
+    cover(covers[0]) ?? { src: asset('/images/roses.webp'), alt: 'A bouquet of white garden roses' },
+    cover(covers[1]) ?? { src: asset('/images/florals.webp'), alt: 'Pink roses and larkspur' },
     { src: asset('/images/ring.webp'), alt: 'A bride’s hand and engagement ring' },
   ]
   return (
@@ -175,6 +178,7 @@ function Statement({ intro }: { intro: PageSection }) {
     </section>
   )
 }
+const cover = (p?: PortfolioItem) => p && { src: sized(p.cover_url!, 'thumb'), alt: p.cover_alt || p.title }
 const SPEED = [-0.1, 0.12, 0.08, -0.14]
 const PLACE = [
   'aspect-[3/4] md:left-[3%] md:top-[11%] md:w-[15vw]',
@@ -254,6 +258,14 @@ function Work({ items }: { items: PortfolioItem[] }) {
       {items.map((p, i) => (
         <Panel key={p.id} item={p} last={i === items.length - 1} />
       ))}
+      <div className="gutter relative bg-ivory py-16 text-center md:py-24">
+        <Link to="/gallery" className="display group text-[clamp(30px,4vw,56px)] leading-tight">
+          See every celebration{' '}
+          <span className="inline-block transition-transform duration-700 group-hover:translate-x-4" aria-hidden>
+            →
+          </span>
+        </Link>
+      </div>
     </section>
   )
 }

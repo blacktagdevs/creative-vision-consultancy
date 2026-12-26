@@ -3,6 +3,9 @@ import type { Photo } from '~/lib/api'
 import { sized } from '~/lib/image'
 import { isCalm } from '~/lib/motion'
 
+/** The largest size of this shape that fits the viewer. */
+const roomFor = (ratio: number) => ({ aspectRatio: ratio, width: `min(80vw, calc((100dvh - 110px) * ${ratio.toFixed(4)}))` })
+
 // The photo viewer in the motion builds: a full-screen strip that slides, with
 // the neighbouring photos in view at the edges. Swipe, scroll, arrow keys or
 // buttons. A native <dialog>, like Lightbox, for focus and Escape.
@@ -100,9 +103,9 @@ export function FilmStrip({
                 <img
                   src={sized(p.image_url, 'large')}
                   alt={p.alt || `${title}, photo ${i + 1}`}
-                  width={p.width ?? undefined}
-                  height={p.height ?? undefined}
-                  // Without known dimensions the strip shifts as photos load.
+                  // Sized before it loads, so the strip opens on the right photo
+                  // and doesn't shift under it.
+                  style={p.width && p.height ? roomFor(p.width / p.height) : undefined}
                   onLoad={() => p.width === null && index !== null && go(index, 'instant')}
                   loading={Math.abs(i - at) < 3 ? 'eager' : 'lazy'}
                   className="h-auto max-h-[calc(100dvh-110px)] w-auto max-w-[80vw] object-contain"

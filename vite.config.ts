@@ -8,12 +8,6 @@ export default defineConfig({
   base: BASE_PATH,
   plugins: [tailwindcss(), reactRouter()],
   resolve: {
-    alias: {
-      '~': fileURLToPath(new URL('./app', import.meta.url)),
-      // Sample galleries and their photos stay out of every build but a demo.
-      ...(process.env.VITE_SAMPLE_CONTENT
-        ? {}
-        : { './sample-content': fileURLToPath(new URL('./app/lib/no-samples.ts', import.meta.url)) }),
-    },
+    alias: { '~': fileURLToPath(new URL('./app', import.meta.url)) },
   },
 })
