@@ -99,7 +99,7 @@ Three looks are built from one codebase, chosen at build time with `VITE_DESIGN`
 
 Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. To put one live, set `VITE_DESIGN` in the build step of [deploy-pages.yml](.github/workflows/deploy-pages.yml), then remove the other two.
 
-**Preview services on Railway** run from the repo root using [railway.json](railway.json): one service per design, with the variables `VITE_DESIGN`, `VITE_API_BASE_URL` and `BASE_PATH=/`. They only read the public API, and send `noindex` so search engines skip them. Unless a preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
+**Preview services on Railway** (`cvc-quiet` and `cvc-focus`) are created and updated by [scripts/deploy-previews.sh](scripts/deploy-previews.sh). They run from the repo root using [railway.json](railway.json): one service per design, with the variables `VITE_DESIGN`, `VITE_API_BASE_URL` and `BASE_PATH=/`. They only read the public API, and send `noindex` so search engines skip them. Unless a preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
 
 ## Content notes
 
