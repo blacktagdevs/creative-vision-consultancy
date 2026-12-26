@@ -1,6 +1,8 @@
 import type { ClientLoaderFunctionArgs, MetaFunction } from 'react-router'
 import { useLoaderData } from 'react-router'
 import { GalleryPage } from '~/components/GalleryPage'
+import { LivingGalleryPage } from '~/components/LivingGalleryPage'
+import { MOTION } from '~/lib/design'
 import { galleryMeta, loadGallery, type GalleryData } from '~/lib/gallery-detail'
 
 // The gallery page for a build that had no published galleries to prerender.
@@ -22,5 +24,6 @@ export const meta: MetaFunction<typeof clientLoader> = ({ data, params }) =>
   galleryMeta(data as GalleryData | undefined, params.slug)
 
 export default function GalleryItemLive() {
-  return <GalleryPage {...useLoaderData<typeof clientLoader>()} />
+  const gallery = useLoaderData<typeof clientLoader>()
+  return MOTION ? <LivingGalleryPage key={gallery.item.id} {...gallery} /> : <GalleryPage {...gallery} />
 }

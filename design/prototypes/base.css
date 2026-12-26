@@ -1,0 +1,31 @@
+/* The live site's own tokens (app/app.css), so a prototype can be lifted straight across. */
+:root{--ivory:#faf7f2;--deep:#f2ede4;--line:#e7e2d8;--char:#1a1a1a;--ink:#3a3a38;--gray:#6f6359;--rose:#c9a99b;
+--display:Fraunces,'Times New Roman',serif;--sans:Inter,system-ui,sans-serif;--ease:cubic-bezier(.19,.72,.21,1);--gut:clamp(16px,4.2vw,56px)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--char);font:300 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,figure,ul,blockquote{margin:0}ul{list-style:none;padding:0}img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,.d{font-family:var(--display);font-weight:300;font-variation-settings:'opsz' 144;letter-spacing:-.015em;line-height:1.08}
+:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.lab{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gray)}
+.g{padding-inline:var(--gut)}.w{max-width:1320px;margin-inline:auto}
+.fit{width:100%;height:100%;object-fit:cover}
+.btn{display:inline-block;position:relative;overflow:hidden;isolation:isolate;border:1px solid currentColor;padding:17px 36px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;transition:color .5s var(--ease)}
+.btn::before{content:'';position:absolute;inset:-1px;z-index:-1;background:var(--fill,var(--char));transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease)}
+@media(hover:hover){.btn:hover{color:var(--over,var(--ivory))}.btn:hover::before{transform:none}}
+.lnk{display:inline-block;font-size:11px;letter-spacing:.3em;text-transform:uppercase;padding-bottom:6px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}
+@media(hover:hover){.lnk:hover,a:hover>.lnk{animation:redraw .9s var(--ease)}}
+@keyframes redraw{0%{background-size:100% 1px;background-position:100% 100%}45%{background-size:0 1px;background-position:100% 100%}46%{background-size:0 1px;background-position:0 100%}100%{background-size:100% 1px;background-position:0 100%}}
+
+/* MOTION. Hidden start states exist only under .m, which motion.js sets, so with
+   no script or with reduced motion every page is simply there. */
+.wd{display:inline-block;clip-path:inset(-.12em -.25em -.2em)}.wd>span{display:inline-block}
+.m .wd>span{transform:translateY(125%);transition:transform 1.2s var(--ease);transition-delay:calc(var(--l,0)*110ms + var(--at,0ms))}
+.m .in .wd>span{transform:none}
+.m [data-r]{opacity:0;transform:translateY(28px);transition:opacity 1.1s var(--ease),transform 1.3s var(--ease);transition-delay:var(--at,0ms)}
+.m [data-r].in{opacity:1;transform:none}
+.wipe{overflow:hidden}
+.m .wipe{clip-path:inset(100% 0 0 0);transition:clip-path 1.4s var(--ease);transition-delay:var(--at,0ms)}.m .wipe.in{clip-path:inset(0)}
+.m .wipe>.settle{transform:scale(1.16);transition:transform 2.1s var(--ease);transition-delay:var(--at,0ms)}.m .wipe.in>.settle{transform:none}
+.settle{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

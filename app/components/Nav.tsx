@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
+import { FOCUS } from '~/lib/design'
 import { LOGIN, NAV, SITE } from '~/lib/site'
 import { Logo } from './Logo'
 
@@ -14,16 +15,20 @@ import { Logo } from './Logo'
 export function Nav() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const isHome = pathname === '/'
+  // The pages that open on a photo or a dark block, marked data-hero.
+  const hasHero = pathname === '/' || (FOCUS && !pathname.startsWith('/admin') && !/^\/gallery\/./.test(pathname))
   const [pastHero, setPastHero] = useState(false)
 
   useEffect(() => {
-    if (!isHome) return
-    const onScroll = () => setPastHero(window.scrollY > window.innerHeight - 80)
+    if (!hasHero) return
+    const onScroll = () => {
+      const hero = document.querySelector('[data-hero]')
+      setPastHero(!hero || hero.getBoundingClientRect().bottom < 80)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [isHome])
+  }, [hasHero, pathname])
 
   useEffect(() => setOpen(false), [pathname])
   useEffect(() => {
@@ -34,7 +39,7 @@ export function Nav() {
   }, [open])
 
   // An open dropdown joins the bar into one ivory block, even over the hero.
-  const light = isHome && !pastHero && !open
+  const light = hasHero && !pastHero && !open
 
   return (
     <>

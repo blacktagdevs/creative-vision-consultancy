@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router'
 import type { Route } from './+types/inquire'
 import { InquiryEmbed } from '~/components/InquiryEmbed'
 import { PageHeader } from '~/components/PageHeader'
+import { asset } from '~/lib/asset'
 import { getJson, type Service } from '~/lib/api'
 import { pageMeta } from '~/lib/site'
 import { live } from '~/lib/live'
@@ -38,6 +39,7 @@ export default function Inquire({ loaderData }: Route.ComponentProps) {
         eyebrow="Inquire"
         title="Let’s Begin"
         lede="We look forward to creating something unforgettable with you."
+        image={{ src: asset('/images/couple-garden.webp'), alt: '' }}
       />
       <section className="gutter mx-auto max-w-[900px] py-10 lg:py-14">
         {chosen && (

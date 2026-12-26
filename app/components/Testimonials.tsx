@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { lines, rise, Words } from '~/components/Motion'
 import type { Testimonial } from '~/lib/api'
+import { FOCUS } from '~/lib/design'
 
 // One quote at a time, centred and large (Direction A). With several, small
 // dots step through them. No autoplay: a review someone is halfway through
@@ -10,13 +12,15 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
   const t = items[Math.min(i, items.length - 1)]
 
   return (
-    <section className="gutter py-16 text-center sm:py-24" aria-roledescription="carousel" aria-label="Client reviews">
+    <section
+      className={`gutter text-center ${FOCUS ? 'bg-petal py-24 sm:py-40' : 'py-16 sm:py-24'}`}
+      aria-roledescription="carousel" aria-label="Client reviews">
       <p className="label mb-8">— Kind Words</p>
       <figure key={t.id} className="animate-[fade_0.6s_ease]">
-        <blockquote className="display mx-auto mb-10 max-w-[28ch] text-[clamp(26px,3.5vw,44px)] italic leading-[1.4]">
-          “{t.quote}”
+        <blockquote className="display mx-auto mb-10 max-w-[28ch] text-[clamp(26px,3.5vw,44px)] italic leading-[1.4]" {...lines()}>
+          <Words>“{t.quote}”</Words>
         </blockquote>
-        <figcaption className="label">
+        <figcaption className="label" {...rise(400)}>
           — {t.attribution}
           {t.event_label ? `, ${t.event_label}` : ''}
         </figcaption>

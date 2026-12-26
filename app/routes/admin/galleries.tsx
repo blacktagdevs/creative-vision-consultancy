@@ -34,7 +34,7 @@ export default function GalleriesScreen() {
 
   async function create(title: string, category: string) {
     const created = await list.create({ title, category, status: 'draft' })
-    navigate(`/admin/galleries/${created.id}`)
+    navigate(`/admin/galleries/${created.id}#photos`)
   }
 
   async function toggle(g: AdminGallery, show: boolean) {
@@ -167,6 +167,12 @@ export default function GalleriesScreen() {
                         className="inline-flex min-h-11 items-center border-b border-charcoal text-[11px] uppercase tracking-[0.3em] text-charcoal"
                       >
                         Edit<span className="sr-only"> {g.title}</span>
+                      </Link>
+                      <Link
+                        to={`/admin/galleries/${g.id}#photos`}
+                        className="inline-flex min-h-11 items-center text-[14px] text-charcoal underline underline-offset-4"
+                      >
+                        Add photos<span className="sr-only"> to {g.title}</span>
                       </Link>
                       <button
                         type="button"

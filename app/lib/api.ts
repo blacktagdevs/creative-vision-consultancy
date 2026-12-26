@@ -55,6 +55,11 @@ export interface Testimonial {
   event_label: string | null
 }
 
+/** A gallery with the first few of its photos, for the living gallery cards. */
+export interface GalleryWithPhotos extends PortfolioItem {
+  photos: Photo[]
+}
+
 /** GET a public endpoint. Throws on anything but 2xx so a bad build fails loudly. */
 export async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`)

@@ -1,6 +1,8 @@
 // Serves build/client the way GitHub Pages will: under BASE_PATH, directories
 // answer with their index.html, "/about" redirects to "/about/", and anything
 // missing gets 404.html with a 404 status. Run after `npm run build:pages`.
+// Also serves the design previews on Railway (railway.json), so every response
+// asks search engines to leave it alone; the live site doesn't use this.
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
@@ -15,12 +17,26 @@ const TYPES = {
 }
 
 function send(res, file, status = 200) {
-  res.writeHead(status, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' })
-  createReadStream(file).pipe(res)
+  createReadStream(file)
+    .on('open', function () {
+      res.writeHead(status, {
+        'Content-Type': TYPES[extname(file)] || 'application/octet-stream',
+        'X-Robots-Tag': 'noindex, nofollow',
+        // Vite names everything in assets/ by its contents, so it can be kept.
+        'Cache-Control': file.startsWith(join(root, 'assets')) ? 'public, max-age=31536000, immutable' : 'no-cache',
+      })
+      this.pipe(res)
+    })
+    .on('error', () => res.writeHead(500).end())
 }
 
 createServer((req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  let path
+  try {
+    path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  } catch {
+    return res.writeHead(400).end() // a malformed address, like "/%"
+  }
   if (path === base.slice(0, -1)) return res.writeHead(301, { Location: base }).end()
   if (!path.startsWith(base)) return send(res, join(root, '404.html'), 404)
 

@@ -1,6 +1,6 @@
 # Creative Vision Consultancy — Website
 
-The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. The client chose **Direction A (Editorial Luxe)** with **Direction C's heading font (Fraunces)**. The three original drafts are kept for reference in [design/drafts/](design/drafts/).
+The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. The client chose **Direction A (Editorial Luxe)** with **Direction C's heading font (Fraunces)**. The three original drafts are kept for reference in [design/drafts/](design/drafts/). Motion prototypes for the next round (not part of the live site) are in [design/prototypes/](design/prototypes/): serve that folder and open `index.html`.
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@ The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. T
 
 ## How content gets to the site
 
-The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)** and **testimonials (max 8)** from the admin at `/admin`. She can also edit the wording and photo of three **fixed page sections**: the home page's "A Full-Service Studio" section (admin → Home page) and the About page's two sections (admin → About page). Those sections can't be added to or removed. On the home page she also picks which three of her services the service cards show; each card takes its name, first paragraph and photo from that service. Everything else is hard-coded. Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
+The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)** and **testimonials (max 8)** from the admin at `/admin`. She can also edit the wording and photo of three **fixed page sections**: the home page's "A Full-Service Studio" section (admin → Home page) and the About page's two sections (admin → About page). Those sections can't be added to or removed. On the home page she also picks which three of her services the service cards show; each card takes its name, first paragraph and photo from that service. Everything else is hard-coded. Gallery photos are added many at a time: each one uploads on its own and is saved as it arrives, so a photo that fails (or a closed tab) doesn't cost her the others ([app/lib/admin/photo-queue.ts](app/lib/admin/photo-queue.ts)). Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
 
 1. She saves a change in the admin. The API writes it to Postgres.
 2. **Visitors see it on their next page load.** Every page is prerendered, then re-fetches its content from the public API in the browser (`clientLoader` + [app/lib/live.ts](app/lib/live.ts)), the same way Craft Cart works. If the API can't be reached, the page keeps its prerendered content.
@@ -49,6 +49,7 @@ The admin is at http://localhost:5173/admin. Sign in with an address from `ADMIN
 ```bash
 cd backend && createdb cvc_test && npm run test:migrate && npm test
 npm run typecheck   # site
+npm test            # site: the admin's photo upload queue
 ```
 
 The backend suite runs against a real Postgres. It refuses to run unless the database name contains "test", because it truncates every table.
@@ -85,6 +86,20 @@ Admin (magic-link session from `POST /admin/auth/request {email}`, emailed throu
   - Cloudflare DNS for `cvconsultancy.co`: four `A` records on the apex to GitHub Pages (`185.199.108–111.153`) and `www` as a `CNAME` to `blacktagdevs.github.io`, all **DNS only** (grey cloud), so GitHub issues and renews the certificate. GitHub redirects the apex to `www`. The MX and TXT records are the client's Google Workspace mail; leave them alone.
   - The old domain, `creativevisionconsultancy.com`, is on Squarespace. Its redirect to `www.cvconsultancy.co` is set up there, not here.
   - [scripts/assemble-pages.mjs](scripts/assemble-pages.mjs) lifts the prerendered pages beside the assets and copies the SPA fallback to `404.html`, so `/admin` and any other non-prerendered path loads the app. It also writes `robots.txt` (keeps crawlers out of `/admin`) and `sitemap.xml`, which lists exactly the pages that build prerendered, so each published gallery is in it from the next rebuild on.
+
+## Design versions
+
+Three looks are built from one codebase, chosen at build time with `VITE_DESIGN` ([app/lib/design.ts](app/lib/design.ts)):
+
+| `VITE_DESIGN` | |
+|---|---|
+| not set | The live look, unchanged |
+| `quiet` | The same layouts with motion, and the living gallery |
+| `focus` | "Into focus": its own home page and page headers, plum and lilac, plus the same motion and living gallery |
+
+Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. To put one live, set `VITE_DESIGN` in the build step of [deploy-pages.yml](.github/workflows/deploy-pages.yml), then remove the other two.
+
+**Preview services on Railway** (`cvc-quiet` and `cvc-focus`) are created and updated by [scripts/deploy-previews.sh](scripts/deploy-previews.sh). They run from the repo root using [railway.json](railway.json): one service per design, with the variables `VITE_DESIGN`, `VITE_API_BASE_URL` and `BASE_PATH=/`. They only read the public API, and send `noindex` so search engines skip them. Unless a preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
 
 ## Content notes
 

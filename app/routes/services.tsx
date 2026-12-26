@@ -1,8 +1,12 @@
 import { Link } from 'react-router'
 import type { Route } from './+types/services'
 import { CtaBand } from '~/components/CtaBand'
+import { Framed } from '~/components/Framed'
+import { lines, rise, Words } from '~/components/Motion'
 import { PageHeader } from '~/components/PageHeader'
+import { asset } from '~/lib/asset'
 import { getJson, type Service, type ServiceCategory } from '~/lib/api'
+import { FOCUS } from '~/lib/design'
 import { formatPrice, paragraphs } from '~/lib/format'
 import { pageMeta } from '~/lib/site'
 import { sized } from '~/lib/image'
@@ -44,17 +48,20 @@ export default function Services({ loaderData }: Route.ComponentProps) {
         eyebrow="Our Practice"
         title="Services"
         lede="Thoughtfully structured packages for weddings, social, and corporate events. Pricing reflects starting investment — final scope is tailored to each celebration."
+        image={{ src: asset('/images/ring.webp'), alt: '' }}
       />
 
       {CATEGORIES.map((cat, ci) => {
         const items = services.filter((s) => s.category === cat.key)
         if (items.length === 0) return null
         return (
-          <div key={cat.key}>
-            {ci > 0 && <div className="mx-auto my-6 h-px w-20 bg-rose" />}
+          <div key={cat.key} className={FOCUS && ci % 2 === 1 ? 'mt-12 bg-ivory-deep pb-10' : ''}>
+            {ci > 0 && !FOCUS && <div className="mx-auto my-6 h-px w-20 bg-rose" />}
             <section id={cat.id} className="scroll-mt-20 px-4 pb-4 pt-14 text-center sm:pt-20">
               <p className="label mb-5">{cat.label}</p>
-              <h2 className="text-[clamp(44px,6vw,80px)] leading-none">{cat.title}</h2>
+              <h2 className="text-[clamp(44px,6vw,80px)] leading-none" {...lines()}>
+                <Words>{cat.title}</Words>
+              </h2>
             </section>
             {items.map((s, i) => {
               const fallback = FALLBACK_IMAGES[imageIndex++ % FALLBACK_IMAGES.length]
@@ -93,15 +100,15 @@ function ServiceTier({
       id={s.slug}
       className="gutter mx-auto grid max-w-[1320px] scroll-mt-20 items-center gap-10 py-10 md:grid-cols-2 md:gap-16 md:py-14 lg:gap-24"
     >
-      <div className={`aspect-[4/5] overflow-hidden ${flip ? 'md:order-2' : ''}`}>
-        <img src={image.src} alt={image.alt} className="h-full w-full object-cover" loading="lazy" />
-      </div>
+      <Framed className={`aspect-[4/5] ${flip ? 'md:order-2' : ''}`} image={image} />
       <div>
         <p className="display mb-4 text-[18px] italic text-rose-deep">
           {String(number).padStart(2, '0')} · {s.name}
         </p>
-        <h3 className="mb-7 text-[clamp(34px,4vw,56px)] leading-[1.05]">{s.name}</h3>
-        <div className="max-w-[52ch] space-y-5 text-[16px] leading-[1.8] text-ink">
+        <h3 className="mb-7 text-[clamp(34px,4vw,56px)] leading-[1.05]" {...lines()}>
+          <Words>{s.name}</Words>
+        </h3>
+        <div className="max-w-[52ch] space-y-5 text-[16px] leading-[1.8] text-ink" {...rise(200)}>
           {paragraphs(s.description).map((p, i) => (
             <p key={i}>{p}</p>
           ))}

@@ -2,6 +2,7 @@
 @import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/fraunces/opsz-italic.css';
 @import '@fontsource-variable/inter/index.css';
+@import './motion.css';
 
 /* Direction A (Editorial Luxe) palette with Direction C's Fraunces headings. */
 @theme {
@@ -16,6 +17,9 @@
   --color-warm-gray-deep: #6f6359;
   --color-rose: #c9a99b;
   --color-rose-deep: #a8857a;
+  /* Only used by the "Into focus" design; see motion.css. */
+  --color-lilac: #d3c8e6;
+  --color-petal: #f3d5e0;
 
   /* Per-gallery accents. -tint is the background, -hover its deepened state,
      -deep the small-label tone. Charcoal on every tint is 10.6:1 or better and
