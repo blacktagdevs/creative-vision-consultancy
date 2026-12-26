@@ -2,6 +2,8 @@ import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestora
 import type { Route } from './+types/root'
 import './app.css'
 import { asset } from '~/lib/asset'
+import { MOTION } from '~/lib/design'
+import { MOTION_BOOT } from '~/lib/motion'
 
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: asset('/favicon.svg'), type: 'image/svg+xml' },
@@ -9,13 +11,15 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The motion script adds a class to <html> before React starts.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#faf7f2" />
         <Meta />
         <Links />
+        {MOTION && <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />}
       </head>
       <body>
         {children}

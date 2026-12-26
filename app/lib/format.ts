@@ -34,3 +34,8 @@ export function formatEventMonth(date: string | null) {
     timeZone: 'UTC',
   })
 }
+
+/** "June 2025, Atlanta": whichever of the two she has filled in. */
+export function eventLine(item: { event_date: string | null; location: string | null }) {
+  return [formatEventMonth(item.event_date), item.location].filter(Boolean).join(', ')
+}

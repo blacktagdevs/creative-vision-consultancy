@@ -87,6 +87,22 @@ Admin (magic-link session from `POST /admin/auth/request {email}`, emailed throu
   - The old domain, `creativevisionconsultancy.com`, is on Squarespace. Its redirect to `www.cvconsultancy.co` is set up there, not here.
   - [scripts/assemble-pages.mjs](scripts/assemble-pages.mjs) lifts the prerendered pages beside the assets and copies the SPA fallback to `404.html`, so `/admin` and any other non-prerendered path loads the app. It also writes `robots.txt` (keeps crawlers out of `/admin`) and `sitemap.xml`, which lists exactly the pages that build prerendered, so each published gallery is in it from the next rebuild on.
 
+## Design versions
+
+Three looks are built from one codebase, chosen at build time with `VITE_DESIGN` ([app/lib/design.ts](app/lib/design.ts)):
+
+| `VITE_DESIGN` | |
+|---|---|
+| not set | The live look, unchanged |
+| `quiet` | The same layouts with motion, and the living gallery |
+| `focus` | "Into focus": its own home page and page headers, plum and lilac, plus the same motion and living gallery |
+
+Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. To put one live, set `VITE_DESIGN` in the build step of [deploy-pages.yml](.github/workflows/deploy-pages.yml), then remove the other two.
+
+`VITE_SAMPLE_CONTENT=1` is for demos only. It pads the galleries out to six with samples (after her own), and shows a sample review if she has none published.
+
+**Preview services on Railway** run from the repo root using [railway.json](railway.json): one service per design, with the variables `VITE_DESIGN`, `VITE_SAMPLE_CONTENT=1`, `VITE_API_BASE_URL` and `BASE_PATH=/`. They only read the public API, and send `noindex` so search engines skip them. Unless a preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
+
 ## Content notes
 
 - Hero, intro, about and services fallback photos are the client's own, from the brief PDF (`public/images/`).

@@ -8,7 +8,13 @@ export function publishedGallerySlugs(): Promise<string[]> {
     const res = await fetch(`${api}/portfolio`)
     if (!res.ok) throw new Error(`Build: GET ${api}/portfolio answered ${res.status}`)
     const { items } = (await res.json()) as { items: { slug: string }[] }
-    return items.map((i) => i.slug)
+    const slugs = items.map((i) => i.slug)
+    // Demo builds pad out the galleries (app/lib/sample-content.ts).
+    if (process.env.VITE_SAMPLE_CONTENT) {
+      const { SAMPLE_SLUGS } = await import('./lib/sample-slugs')
+      slugs.push(...SAMPLE_SLUGS.slice(0, Math.max(0, SAMPLE_SLUGS.length - slugs.length)))
+    }
+    return slugs
   })()
   return cached
 }

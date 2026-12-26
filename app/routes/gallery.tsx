@@ -1,22 +1,28 @@
 import { Link } from 'react-router'
 import type { Route } from './+types/gallery'
 import { CtaBand } from '~/components/CtaBand'
+import { LivingCard } from '~/components/LivingCard'
+import { rise } from '~/components/Motion'
 import { PageHeader } from '~/components/PageHeader'
 import { ACCENT, accentOf } from '~/lib/accent'
-import { getJson, type PortfolioItem } from '~/lib/api'
+import { asset } from '~/lib/asset'
+import { getJson, type GalleryWithPhotos, type PortfolioItem } from '~/lib/api'
+import { MOTION } from '~/lib/design'
 import { formatEventMonth, PORTFOLIO_CATEGORY_LABEL, paragraphs } from '~/lib/format'
 import { pageMeta } from '~/lib/site'
 import { sized } from '~/lib/image'
 import { live } from '~/lib/live'
+import { loadLivingGallery } from '~/lib/living-gallery'
 
 const INTRO =
   'Explore a curated selection of weddings, celebrations, and social events that reflect our signature approach. Each event is designed to feel effortless for our clients and seamless for their guests.'
 
 export const meta: Route.MetaFunction = () => pageMeta('Gallery', INTRO, '/gallery')
 
-async function load() {
+async function load(): Promise<{ items: PortfolioItem[]; living: GalleryWithPhotos[] }> {
+  if (MOTION) return { items: [], living: await loadLivingGallery() }
   const { items } = await getJson<{ items: PortfolioItem[] }>('/portfolio')
-  return { items }
+  return { items, living: [] }
 }
 
 export const loader = load
@@ -28,7 +34,8 @@ export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
 clientLoader.hydrate = true as const
 
 export default function Gallery({ loaderData }: Route.ComponentProps) {
-  const { items } = loaderData
+  const { items, living } = loaderData
+  if (MOTION) return <LivingGallery galleries={living} />
   return (
     <>
       <PageHeader eyebrow="Portfolio" title="Gallery" lede={INTRO} />
@@ -75,6 +82,31 @@ export default function Gallery({ loaderData }: Route.ComponentProps) {
         )}
       </section>
       <div className="lg:h-16" />
+      <CtaBand />
+    </>
+  )
+}
+
+function LivingGallery({ galleries }: { galleries: GalleryWithPhotos[] }) {
+  return (
+    <>
+      <PageHeader eyebrow="Portfolio" title="Gallery" lede={INTRO} image={{ src: asset('/images/florals.webp'), alt: '' }} />
+      <section className="gutter mx-auto max-w-[1440px] pb-24 pt-12 lg:pb-44 lg:pt-16">
+        {galleries.length === 0 ? (
+          <p className="text-center text-warm-gray-deep">New work is on its way.</p>
+        ) : (
+          <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12 lg:gap-y-16">
+            {galleries.map((g, i) => (
+              // The middle column hangs lower, for an editorial rhythm.
+              <li key={g.id} className={i % 3 === 1 ? 'lg:translate-y-16' : ''}>
+                <div {...rise((i % 3) * 110)}>
+                  <LivingCard gallery={g} eager={i < 3} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <CtaBand />
     </>
   )

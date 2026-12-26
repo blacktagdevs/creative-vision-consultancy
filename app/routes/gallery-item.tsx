@@ -1,5 +1,7 @@
 import type { Route } from './+types/gallery-item'
 import { GalleryPage } from '~/components/GalleryPage'
+import { LivingGalleryPage } from '~/components/LivingGalleryPage'
+import { MOTION } from '~/lib/design'
 import { galleryMeta, loadGallery } from '~/lib/gallery-detail'
 import { live } from '~/lib/live'
 
@@ -18,5 +20,6 @@ clientLoader.hydrate = true as const
 export const meta: Route.MetaFunction = ({ loaderData, params }) => galleryMeta(loaderData, params.slug)
 
 export default function GalleryItem({ loaderData }: Route.ComponentProps) {
-  return <GalleryPage {...loaderData} />
+  // Keyed so "Next" opens a fresh page rather than morphing this one.
+  return MOTION ? <LivingGalleryPage key={loaderData.item.id} {...loaderData} /> : <GalleryPage {...loaderData} />
 }
