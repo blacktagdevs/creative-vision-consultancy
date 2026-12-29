@@ -139,9 +139,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {approach && <Approach section={approach} />}
 
+      {/* TESTIMONIALS — above the gallery, at the client's request */}
+      <Testimonials items={testimonials} />
+
       {/* PORTFOLIO */}
       {portfolio.length > 0 && (
-        <section className="pt-16 lg:pt-24">
+        <section className="pb-16 pt-2 lg:pb-24 lg:pt-4">
           <div className="gutter mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-6">
             <div>
               <p className="label mb-6">— Selected Work</p>
@@ -174,9 +177,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         </section>
       )}
-
-      {/* TESTIMONIALS — at the bottom, per the brief */}
-      <Testimonials items={testimonials} />
 
       <CtaBand />
     </>
