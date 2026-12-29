@@ -58,6 +58,7 @@ export const LIMITS = Object.freeze({
   portfolio: 12,
   photosPerItem: 40,
   testimonials: 8,
+  faqs: 20,
 })
 
 export function isAdminEmail(email) {

@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router build",
+    "build": "react-router build && node scripts/assemble-pages.mjs",
+    "start": "npm run preview",
     "preview": "node scripts/preview.mjs",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint .",
-    "test": "vitest run app",
-    "build:pages": "react-router build && node scripts/assemble-pages.mjs"
+    "test": "vitest run app"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

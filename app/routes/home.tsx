@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router'
 import type { Route } from './+types/home'
 import { CtaBand } from '~/components/CtaBand'
-import { FocusHome } from '~/components/focus/FocusHome'
+import { Approach } from '~/components/Approach'
 import { Framed } from '~/components/Framed'
 import { lines, rise, Wipe, Words } from '~/components/Motion'
 import { SectionText } from '~/components/SectionText'
@@ -11,7 +11,6 @@ import { getJson, type PortfolioItem, type Service, type Testimonial } from '~/l
 import { pageMeta } from '~/lib/site'
 import { ACCENT, accentOf } from '~/lib/accent'
 import { asset } from '~/lib/asset'
-import { FOCUS } from '~/lib/design'
 import { sized } from '~/lib/image'
 import { live } from '~/lib/live'
 import { clamp, useTrack } from '~/lib/motion'
@@ -37,6 +36,7 @@ async function load() {
     portfolio: portfolio.items.slice(0, 6),
     testimonials: reviews.testimonials,
     intro: sections.home_intro,
+    approach: sections.home_approach,
     featured: features.services,
   }
 }
@@ -60,13 +60,8 @@ const GRID_SLOTS = [
   'md:col-span-12 aspect-[4/3] md:aspect-[21/9]',
 ]
 
-export type HomeData = Awaited<ReturnType<typeof load>>
-
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return FOCUS ? <FocusHome {...loaderData} /> : <EditorialHome {...loaderData} />
-}
-
-function EditorialHome({ portfolio, testimonials, intro, featured }: HomeData) {
+  const { portfolio, testimonials, intro, approach, featured } = loaderData
   const introImage = sectionImage('home_intro', intro)
   const hero = useRef<HTMLElement>(null)
   const heroPhoto = useRef<HTMLDivElement>(null)
@@ -118,14 +113,13 @@ function EditorialHome({ portfolio, testimonials, intro, featured }: HomeData) {
       </section>
 
       {/* SERVICES — three of her services, picked in admin → Home page. Each
-          card takes its name, wording and photo from the service itself. */}
+          card takes its name, wording and photo from the service itself. She
+          asked for this section to stay still, so nothing here moves. */}
       {featured.length > 0 && (
         <section className="gutter bg-ivory-deep py-16 lg:py-24">
           <div className="mx-auto max-w-[1320px]">
             <p className="label mb-6">— Services</p>
-            <h2 className="section-title" {...lines()}>
-              <Words>A practice built around presence and precision.</Words>
-            </h2>
+            <h2 className="section-title">A practice built around presence and precision.</h2>
             <div className="mt-10 grid gap-12 md:grid-cols-3 md:gap-10">
               {featured.map((s, i) => {
                 const image = s.image_url
@@ -134,18 +128,11 @@ function EditorialHome({ portfolio, testimonials, intro, featured }: HomeData) {
                 return (
                   <Link key={s.id} to={`/services#${s.slug}`} className="group block">
                     <div className="mb-7 aspect-[3/4] overflow-hidden">
-                      <Wipe delay={i * 140}>
-                        <img
-                          src={image.src}
-                          alt={image.alt}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                          loading="lazy"
-                        />
-                      </Wipe>
+                      <img src={image.src} alt={image.alt} className="h-full w-full object-cover" loading="lazy" />
                     </div>
                     <h3 className="mb-3 text-[28px]">{s.name}</h3>
                     <p className="mb-5 line-clamp-3 text-[14px] leading-[1.7] text-warm-gray-deep">{serviceSummary(s)}</p>
-                    <span className="link-underline">View Details →</span>
+                    <span className="link-underline [animation:none]!">View Details →</span>
                   </Link>
                 )
               })}
@@ -153,6 +140,8 @@ function EditorialHome({ portfolio, testimonials, intro, featured }: HomeData) {
           </div>
         </section>
       )}
+
+      {approach && <Approach section={approach} />}
 
       {/* PORTFOLIO */}
       {portfolio.length > 0 && (

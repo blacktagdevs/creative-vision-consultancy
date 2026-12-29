@@ -1,19 +1,7 @@
 import { lines, rise, Words } from '~/components/Motion'
-import { FocusHeader } from '~/components/focus/FocusHeader'
-import { FOCUS } from '~/lib/design'
-
-export interface PageHeaderProps {
-  eyebrow: string
-  title: string
-  lede?: string
-  /** Shown in the round window of the Into focus header; unused elsewhere. */
-  image?: { src: string; alt: string }
-}
 
 // The centred header that opens every inner page (Direction A services.html).
-export function PageHeader(props: PageHeaderProps) {
-  if (FOCUS) return <FocusHeader {...props} />
-  const { eyebrow, title, lede } = props
+export function PageHeader({ eyebrow, title, lede }: { eyebrow: string; title: string; lede?: string }) {
   return (
     <section className="gutter border-b border-line pb-12 pt-32 text-center sm:pb-14 sm:pt-36">
       <p className="label mb-7" {...rise()}>{eyebrow}</p>

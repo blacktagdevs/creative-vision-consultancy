@@ -4,14 +4,13 @@ import { CtaBand } from '~/components/CtaBand'
 import { Framed } from '~/components/Framed'
 import { lines, rise, Words } from '~/components/Motion'
 import { PageHeader } from '~/components/PageHeader'
-import { asset } from '~/lib/asset'
+import { ServiceNav } from '~/components/ServiceNav'
 import { getJson, type Service, type ServiceCategory } from '~/lib/api'
-import { FOCUS } from '~/lib/design'
 import { formatPrice, paragraphs } from '~/lib/format'
 import { pageMeta } from '~/lib/site'
 import { sized } from '~/lib/image'
 import { live } from '~/lib/live'
-import { FALLBACK_IMAGES } from '~/lib/services'
+import { CATEGORY_LABEL, FALLBACK_IMAGES } from '~/lib/services'
 
 export const meta: Route.MetaFunction = () =>
   pageMeta(
@@ -40,6 +39,9 @@ const CATEGORIES: { key: ServiceCategory; id: string; label: string; title: stri
 
 export default function Services({ loaderData }: Route.ComponentProps) {
   const { services } = loaderData
+  const groups = CATEGORIES.map((c) => ({ ...c, services: services.filter((s) => s.category === c.key) })).filter(
+    (g) => g.services.length > 0
+  )
   let imageIndex = 0
 
   return (
@@ -48,22 +50,23 @@ export default function Services({ loaderData }: Route.ComponentProps) {
         eyebrow="Our Practice"
         title="Services"
         lede="Thoughtfully structured packages for weddings, social, and corporate events. Pricing reflects starting investment — final scope is tailored to each celebration."
-        image={{ src: asset('/images/ring.webp'), alt: '' }}
       />
 
-      {CATEGORIES.map((cat, ci) => {
-        const items = services.filter((s) => s.category === cat.key)
-        if (items.length === 0) return null
-        return (
-          <div key={cat.key} className={FOCUS && ci % 2 === 1 ? 'mt-12 bg-ivory-deep pb-10' : ''}>
-            {ci > 0 && !FOCUS && <div className="mx-auto my-6 h-px w-20 bg-rose" />}
-            <section id={cat.id} className="scroll-mt-20 px-4 pb-4 pt-14 text-center sm:pt-20">
+      {/* Wraps the menu and the services, so the menu lets go when they end. */}
+      <div>
+        {services.length > 2 && (
+          <ServiceNav groups={groups.map((g) => ({ label: CATEGORY_LABEL[g.key], services: g.services }))} />
+        )}
+        {groups.map((cat, ci) => (
+          <div key={cat.key}>
+            {ci > 0 && <div className="mx-auto my-6 h-px w-20 bg-rose" />}
+            <section id={cat.id} className="scroll-mt-[calc(var(--nav-h)+49px)] px-4 pb-4 pt-14 text-center sm:pt-20">
               <p className="label mb-5">{cat.label}</p>
               <h2 className="text-[clamp(44px,6vw,80px)] leading-none" {...lines()}>
                 <Words>{cat.title}</Words>
               </h2>
             </section>
-            {items.map((s, i) => {
+            {cat.services.map((s, i) => {
               const fallback = FALLBACK_IMAGES[imageIndex++ % FALLBACK_IMAGES.length]
               return (
                 <ServiceTier
@@ -76,8 +79,8 @@ export default function Services({ loaderData }: Route.ComponentProps) {
               )
             })}
           </div>
-        )
-      })}
+        ))}
+      </div>
 
       <CtaBand title="Not sure which is right for you?" />
     </>
@@ -98,7 +101,7 @@ function ServiceTier({
   return (
     <article
       id={s.slug}
-      className="gutter mx-auto grid max-w-[1320px] scroll-mt-20 items-center gap-10 py-10 md:grid-cols-2 md:gap-16 md:py-14 lg:gap-24"
+      className="gutter mx-auto grid max-w-[1320px] scroll-mt-[calc(var(--nav-h)+49px)] items-center gap-10 py-10 md:grid-cols-2 md:gap-16 md:py-14 lg:gap-24"
     >
       <Framed className={`aspect-[4/5] ${flip ? 'md:order-2' : ''}`} image={image} />
       <div>

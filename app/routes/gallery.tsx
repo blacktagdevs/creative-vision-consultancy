@@ -5,7 +5,6 @@ import { LivingCard } from '~/components/LivingCard'
 import { rise } from '~/components/Motion'
 import { PageHeader } from '~/components/PageHeader'
 import { ACCENT, accentOf } from '~/lib/accent'
-import { asset } from '~/lib/asset'
 import { getJson, type GalleryWithPhotos, type PortfolioItem } from '~/lib/api'
 import { MOTION } from '~/lib/design'
 import { formatEventMonth, PORTFOLIO_CATEGORY_LABEL, paragraphs } from '~/lib/format'
@@ -90,7 +89,7 @@ export default function Gallery({ loaderData }: Route.ComponentProps) {
 function LivingGallery({ galleries }: { galleries: GalleryWithPhotos[] }) {
   return (
     <>
-      <PageHeader eyebrow="Portfolio" title="Gallery" lede={INTRO} image={{ src: asset('/images/florals.webp'), alt: '' }} />
+      <PageHeader eyebrow="Portfolio" title="Gallery" lede={INTRO} />
       <section className="gutter mx-auto max-w-[1440px] pb-24 pt-12 lg:pb-44 lg:pt-16">
         {galleries.length === 0 ? (
           <p className="text-center text-warm-gray-deep">New work is on its way.</p>

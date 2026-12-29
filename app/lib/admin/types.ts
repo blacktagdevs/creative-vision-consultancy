@@ -8,7 +8,7 @@ import type { Accent } from '~/lib/accent'
 
 export type Status = 'draft' | 'published'
 
-/** One of the fixed page sections (home intro, About's two), as the admin edits it. */
+/** One of the fixed page sections (two on the home page, three on About), as the admin edits it. */
 export type { SectionKey } from '~/lib/sections'
 import type { PageSection, SectionKey } from '~/lib/sections'
 export interface AdminSection extends PageSection {
@@ -78,10 +78,20 @@ export interface AdminTestimonial {
   updated_at: string
 }
 
+export interface AdminFaq {
+  id: string
+  question: string
+  answer: string
+  sort_order: number
+  status: Status
+  created_at: string
+  updated_at: string
+}
+
 export interface ListResponse<T> {
   items: T[]
   count: number
   limit: number
 }
 
-export type ResourceName = 'services' | 'portfolio' | 'testimonials'
+export type ResourceName = 'services' | 'portfolio' | 'testimonials' | 'faqs'

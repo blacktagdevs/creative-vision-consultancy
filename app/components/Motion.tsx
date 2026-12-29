@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, type CSSProperties, type ReactNode } from 'react'
+import { Children, cloneElement, Fragment, isValidElement, type CSSProperties, type ReactNode } from 'react'
 import { MOTION } from '~/lib/design'
 
 // Building blocks for the motion layer (app/lib/motion.ts, app/motion.css).
@@ -18,8 +18,22 @@ export function lines(ms = 0) {
 }
 
 /** Wraps each word so a heading can rise line by line. It stays real text. */
-export function Words({ children, always = false }: { children: ReactNode; always?: boolean }) {
-  return <>{MOTION || always ? split(children) : children}</>
+export function Words({ children }: { children: ReactNode }) {
+  return <>{MOTION ? split(children) : children}</>
+}
+
+/** A heading of short sentences breaks between them, not inside one, where there's room. */
+export function Sentences({ text }: { text: string }) {
+  const parts = text.split(/(?<=[.!?])\s+/)
+  if (parts.length === 1) return <Words>{text}</Words>
+  return parts.map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="inline-block">
+        <Words>{part}</Words>
+      </span>
+    </Fragment>
+  ))
 }
 
 function split(node: ReactNode): ReactNode {

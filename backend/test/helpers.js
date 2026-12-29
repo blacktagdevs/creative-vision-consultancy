@@ -54,7 +54,7 @@ export function admin(path, opts = {}) {
 
 /** Wipe every table between tests so cases can't leak into each other. */
 export async function resetDb() {
-  await query('TRUNCATE services, portfolio_photos, portfolio_items, testimonials, login_tokens CASCADE')
+  await query('TRUNCATE services, portfolio_photos, portfolio_items, testimonials, faqs, login_tokens CASCADE')
 }
 
 export function useServer() {
@@ -77,4 +77,5 @@ export const newService = (overrides = {}) => ({
   category: 'wedding', name: 'Full Planning', price_from_cents: 600000, ...overrides,
 })
 export const newGallery = (overrides = {}) => ({ title: 'Ify & Oscar', category: 'wedding', ...overrides })
+export const newFaq = (overrides = {}) => ({ question: 'Do you travel?', answer: 'Yes, nationwide.', ...overrides })
 export const newTestimonial = (overrides = {}) => ({ quote: 'Calm and wonderful.', attribution: 'Ify N.', ...overrides })

@@ -1,7 +1,7 @@
 // Serves build/client the way GitHub Pages will: under BASE_PATH, directories
 // answer with their index.html, "/about" redirects to "/about/", and anything
-// missing gets 404.html with a 404 status. Run after `npm run build:pages`.
-// Also serves the design previews on Railway (railway.json), so every response
+// missing gets 404.html with a 404 status. Run after `npm run build`.
+// Also serves the design previews on Railway (`npm start`), so every response
 // asks search engines to leave it alone; the live site doesn't use this.
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'

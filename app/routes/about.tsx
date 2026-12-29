@@ -3,10 +3,9 @@ import { CtaBand } from '~/components/CtaBand'
 import { Framed } from '~/components/Framed'
 import { PageHeader } from '~/components/PageHeader'
 import { SectionText } from '~/components/SectionText'
-import { asset } from '~/lib/asset'
 import { pageMeta } from '~/lib/site'
 import { live } from '~/lib/live'
-import { loadSections, sectionImage } from '~/lib/sections'
+import { loadSections, secondImage, sectionImage } from '~/lib/sections'
 
 export const meta: Route.MetaFunction = () =>
   pageMeta(
@@ -15,11 +14,11 @@ export const meta: Route.MetaFunction = () =>
     '/about'
   )
 
-// The page's two sections are hers to edit (admin → About page): wording and
-// photo, but always these two.
+// The page's three sections are hers to edit (admin → About page): wording and
+// photos, but always these three.
 async function load() {
   const sections = await loadSections()
-  return { story: sections.about_story, owner: sections.about_owner }
+  return { story: sections.about_story, owner: sections.about_owner, culture: sections.about_culture }
 }
 
 export const loader = load
@@ -31,13 +30,13 @@ export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
 clientLoader.hydrate = true as const
 
 export default function About({ loaderData }: Route.ComponentProps) {
-  const { story, owner } = loaderData
+  const { story, owner, culture } = loaderData
   const storyImage = sectionImage('about_story', story)
   const ownerImage = sectionImage('about_owner', owner)
 
   return (
     <>
-      <PageHeader eyebrow="Our Story" title="About" lede="Care, precision, and respect for the story being told." image={{ src: asset('/images/roses.webp'), alt: '' }} />
+      <PageHeader eyebrow="Our Story" title="About" lede="Care, precision, and respect for the story being told." />
 
       <section className="gutter mx-auto grid max-w-[1320px] items-center gap-10 py-14 md:grid-cols-2 lg:gap-24 lg:py-20">
         <Framed className="aspect-[4/5]" image={storyImage} eager />
@@ -63,6 +62,18 @@ export default function About({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
       </section>
+
+      {culture && (
+        <section className="gutter mx-auto grid max-w-[1320px] items-center gap-10 py-14 md:grid-cols-2 lg:gap-24 lg:py-20">
+          <div>
+            <SectionText section={culture} />
+          </div>
+          <div className="grid gap-4 md:gap-6">
+            <Framed className="aspect-[4/3]" image={sectionImage('about_culture', culture)} />
+            <Framed className="aspect-[4/3]" image={secondImage(culture)} />
+          </div>
+        </section>
+      )}
 
       <CtaBand />
     </>

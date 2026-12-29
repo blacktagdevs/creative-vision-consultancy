@@ -12,6 +12,6 @@ export default {
   basename: BASE_PATH,
   async prerender() {
     const slugs = await publishedGallerySlugs()
-    return ['/', '/about', '/services', '/gallery', '/inquire', ...slugs.map((s) => `/gallery/${s}`)]
+    return ['/', '/about', '/services', '/gallery', '/faq', '/inquire', ...slugs.map((s) => `/gallery/${s}`)]
   },
 } satisfies Config
