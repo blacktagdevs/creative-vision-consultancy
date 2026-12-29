@@ -101,7 +101,8 @@ Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/l
 
 ## Content notes
 
-- Hero, intro, about and services fallback photos are the client's own, from the brief PDF (`public/images/`).
+- The home hero is three silent looping clips (one full-screen clip on phones and upright tablets), about 2 MB, served from `public/video/` with the rest of the site, so there is no video host or bill. To swap one, replace its `.mp4` (H.264, 720 x 1280, no sound) and its `.webp` first-frame still; see [app/components/HeroFilm.tsx](app/components/HeroFilm.tsx). The footage is used with approval.
+- Intro, about and services fallback photos are the client's own, from the brief PDF (`public/images/`).
 - The logo (`public/images/logo.png`, via [app/components/Logo.tsx](app/components/Logo.tsx)) is the client's 500px PNG with its empty margins cropped. It's in the nav, footer, admin header and sign-in screen; over the home hero it is flattened to white. The favicon is still the "CVC" monogram, because the script wordmark is unreadable at 16px.
 - The social/corporate and consulting teaser photos on the home page are Unsplash stand-ins, marked `IMAGE:` in [app/routes/home.tsx](app/routes/home.tsx).
 - The owner portrait on About is a placeholder until she uploads one in admin → About page.
