@@ -9,8 +9,8 @@ const readingTime = (quote: string) => Math.max(5000, 2500 + quote.split(/\s+/).
 
 // Reviews on a sliding track that goes round and round: it moves by itself, and
 // visitors can swipe it, use the arrows or pick a dot, after which it carries on
-// from there. It waits only while it's off screen or a keyboard is in it, and
-// stops when they press pause. A resting mouse doesn't hold it: it fills the
+// from there. It waits only while it's off screen or a keyboard is in it. She
+// asked for no pause button. A resting mouse doesn't hold it: it fills the
 // width of the page, so it would hardly ever move. It never starts for visitors
 // who ask for reduced motion.
 export function Testimonials({ items }: { items: Testimonial[] }) {
@@ -139,11 +139,6 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
             ))}
           </div>
           <Control label="Next review" onClick={() => go(at + 1)} d="M5 12h14m-6-6 6 6-6 6" />
-          <Control
-            label={auto ? 'Pause reviews' : 'Play reviews'}
-            onClick={() => setAuto((a) => !a)}
-            d={auto ? 'M9 7v10M15 7v10' : 'M9 6.5v11l8.5-5.5z'}
-          />
         </div>
       )}
     </section>
