@@ -95,15 +95,16 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      {/* INTRO — wording and photo are hers to edit (admin → Home page) */}
+      {/* INTRO — wording and photo are hers to edit (admin → Home page). Still,
+          like the services below it, at her request. */}
       <section className="gutter mx-auto grid max-w-[1320px] items-center gap-10 py-16 md:grid-cols-2 lg:gap-24 lg:py-24">
         <div>
-          <SectionText section={intro} />
-          <Link to="/about" className="link-underline mt-6 inline-block">
+          <SectionText section={intro} still />
+          <Link to="/about" className="link-underline mt-6 inline-block [animation:none]!">
             Our Story →
           </Link>
         </div>
-        <Framed className="aspect-[4/5]" image={introImage} />
+        <Framed className="aspect-[4/5]" image={introImage} eager still />
       </section>
 
       {/* SERVICES — three of her services, picked in admin → Home page. Each
