@@ -4,14 +4,15 @@ import { isCalm } from '~/lib/motion'
 
 const SWIPE = 45 // px a finger must travel to turn the page
 
-/** Long enough to read a review: about 200 words a minute, and never under 6s. */
-const readingTime = (quote: string) => Math.max(6000, 2500 + quote.split(/\s+/).length * 300)
+/** Long enough to read a review: about 200 words a minute, and never under 5s. */
+const readingTime = (quote: string) => Math.max(5000, 2500 + quote.split(/\s+/).length * 300)
 
 // Reviews on a sliding track that goes round and round: it moves by itself, and
-// visitors can swipe it, use the arrows or pick a dot. It waits while someone is
-// pointing at it, focused in it, or when it's off screen, and stops for good once
-// they take over or press pause. It never starts for visitors who ask for
-// reduced motion.
+// visitors can swipe it, use the arrows or pick a dot, after which it carries on
+// from there. It waits only while it's off screen or a keyboard is in it, and
+// stops when they press pause. A resting mouse doesn't hold it: it fills the
+// width of the page, so it would hardly ever move. It never starts for visitors
+// who ask for reduced motion.
 export function Testimonials({ items }: { items: Testimonial[] }) {
   const [at, setAt] = useState(0)
   const [auto, setAuto] = useState(false)
@@ -28,12 +29,12 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
     if (many && !isCalm()) setAuto(true)
   }, [many])
 
-  // Held while off screen, hovered or focused.
+  // Held while off screen or in use from the keyboard.
   useEffect(() => {
     const el = root.current
     if (!el || !many) return
     let seen = false
-    const update = () => setHeld(!seen || el.matches(':hover') || !!el.querySelector(':focus-visible'))
+    const update = () => setHeld(!seen || !!el.querySelector(':focus-visible'))
     const look = new IntersectionObserver(([e]) => {
       seen = e.isIntersecting
       update()
@@ -41,7 +42,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
     look.observe(el)
     // focusout fires before focus has moved, so look again just after.
     const later = () => setTimeout(update)
-    const events = ['pointerenter', 'pointerleave', 'focusin', 'focusout'] as const
+    const events = ['focusin', 'focusout'] as const
     events.forEach((name) => el.addEventListener(name, later))
     return () => {
       look.disconnect()
@@ -61,10 +62,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
   // other always does it out of sight. Fewer reviews than that are repeated.
   const slides = many ? Array.from({ length: n * Math.ceil(5 / n) }, (_, k) => k) : [0]
   const total = slides.length
-  const go = (to: number) => {
-    setAuto(false)
-    setAt(((to % total) + total) % total)
-  }
+  const go = (to: number) => setAt(((to % total) + total) % total)
 
   const drag = (px: number | null) => {
     if (!track.current) return
