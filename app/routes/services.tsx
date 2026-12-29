@@ -60,7 +60,7 @@ export default function Services({ loaderData }: Route.ComponentProps) {
         {groups.map((cat, ci) => (
           <div key={cat.key}>
             {ci > 0 && <div className="mx-auto my-6 h-px w-20 bg-rose" />}
-            <section id={cat.id} className="scroll-mt-[calc(var(--nav-h)+49px)] px-4 pb-4 pt-14 text-center sm:pt-20">
+            <section id={cat.id} className="scroll-mt-[calc(var(--nav-h)+56px)] px-4 pb-4 pt-14 text-center sm:pt-20">
               <p className="label mb-5">{cat.label}</p>
               <h2 className="text-[clamp(44px,6vw,80px)] leading-none" {...lines()}>
                 <Words>{cat.title}</Words>
@@ -101,7 +101,7 @@ function ServiceTier({
   return (
     <article
       id={s.slug}
-      className="gutter mx-auto grid max-w-[1320px] scroll-mt-[calc(var(--nav-h)+49px)] items-center gap-10 py-10 md:grid-cols-2 md:gap-16 md:py-14 lg:gap-24"
+      className="gutter mx-auto grid max-w-[1320px] scroll-mt-[calc(var(--nav-h)+56px)] items-center gap-10 py-10 md:grid-cols-2 md:gap-16 md:py-14 lg:gap-24"
     >
       <Framed className={`aspect-[4/5] ${flip ? 'md:order-2' : ''}`} image={image} />
       <div>

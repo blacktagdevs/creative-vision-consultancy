@@ -1,24 +1,25 @@
 import type { ReactNode } from 'react'
-import { lines, rise, Sentences } from '~/components/Motion'
+import { Sentences } from '~/components/Motion'
 import { paragraphs } from '~/lib/format'
 import type { PageSection } from '~/lib/sections'
 
 // "The CVC Approach", after the services on the home page: a heading, a line of
 // text and three points, all hers to edit (admin → Home page). The icons belong
-// to the first, second and third place, not to the wording.
+// to the first, second and third place, not to the wording. Still, like the services above
+// it, so nothing moves while either is on screen.
 export function Approach({ section }: { section: PageSection }) {
   return (
     <section className="gutter bg-charcoal py-16 text-center text-ivory lg:py-24">
       <div className="mx-auto max-w-[1320px]">
         {section.eyebrow && (
-          <p className="label mb-6 text-rose" {...rise()}>
+          <p className="label mb-6 text-rose">
             {section.eyebrow}
           </p>
         )}
-        <h2 className="mx-auto text-balance text-[clamp(32px,3.6vw,50px)] leading-[1.1]" {...lines()}>
+        <h2 className="mx-auto text-balance text-[clamp(32px,3.6vw,50px)] leading-[1.1]">
           <Sentences text={section.title} />
         </h2>
-        <div className="mx-auto mt-6 max-w-[62ch] space-y-4 text-balance text-[17px] leading-[1.75] text-ivory/85" {...rise(200)}>
+        <div className="mx-auto mt-6 max-w-[62ch] space-y-4 text-balance text-[17px] leading-[1.75] text-ivory/85">
           {paragraphs(section.body).map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -26,7 +27,7 @@ export function Approach({ section }: { section: PageSection }) {
         <ul className="mx-auto mt-12 grid max-w-md divide-y divide-ivory/20 md:mt-16 md:max-w-none md:grid-cols-3 md:divide-x md:divide-y-0">
           {section.items.map((item, i) => (
             <li key={i} className="py-9 first:pt-0 last:pb-0 md:px-8 md:py-2 md:first:pt-2 md:last:pb-2 lg:px-12">
-              <div {...rise(i * 120)}>
+              <div>
                 <svg viewBox="0 0 24 24" className="mx-auto h-11 w-11 text-rose" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {ICONS[i]}
                 </svg>

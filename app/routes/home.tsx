@@ -114,7 +114,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {/* SERVICES — three of her services, picked in admin → Home page. Each
           card takes its name, wording and photo from the service itself. She
-          asked for this section to stay still, so nothing here moves. */}
+          asked for this section to stay still, so nothing here moves, and its
+          photos load with the page rather than popping in. */}
       {featured.length > 0 && (
         <section className="gutter bg-ivory-deep py-16 lg:py-24">
           <div className="mx-auto max-w-[1320px]">
@@ -128,7 +129,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 return (
                   <Link key={s.id} to={`/services#${s.slug}`} className="group block">
                     <div className="mb-7 aspect-[3/4] overflow-hidden">
-                      <img src={image.src} alt={image.alt} className="h-full w-full object-cover" loading="lazy" />
+                      <img src={image.src} alt={image.alt} className="h-full w-full object-cover" />
                     </div>
                     <h3 className="mb-3 text-[28px]">{s.name}</h3>
                     <p className="mb-5 line-clamp-3 text-[14px] leading-[1.7] text-warm-gray-deep">{serviceSummary(s)}</p>
