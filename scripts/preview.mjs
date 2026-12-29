@@ -16,10 +16,18 @@ const TYPES = {
   '.data': 'text/x-script', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 }
 
-function send(res, file, status = 200) {
-  createReadStream(file)
+// Safari only plays a video from a server that will send it part of the file.
+function send(res, file, status = 200, range) {
+  const size = existsSync(file) ? statSync(file).size : 0
+  const part = status === 200 && /^bytes=(\d+)-(\d*)$/.exec(range || '')
+  const start = part ? Number(part[1]) : 0
+  const end = part && part[2] ? Math.min(Number(part[2]), size - 1) : size - 1
+  if (part && start > end) return res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end()
+  createReadStream(file, part ? { start, end } : {})
     .on('open', function () {
-      res.writeHead(status, {
+      res.writeHead(part ? 206 : status, {
+        'Accept-Ranges': 'bytes',
+        ...(part && { 'Content-Range': `bytes ${start}-${end}/${size}` }),
         'Content-Type': TYPES[extname(file)] || 'application/octet-stream',
         'X-Robots-Tag': 'noindex, nofollow',
         // Vite names everything in assets/ by its contents, so it can be kept.
@@ -45,7 +53,7 @@ createServer((req, res) => {
     if (!path.endsWith('/')) return res.writeHead(301, { Location: `${path}/` }).end()
     if (existsSync(join(file, 'index.html'))) return send(res, join(file, 'index.html'))
   } else if (existsSync(file)) {
-    return send(res, file)
+    return send(res, file, 200, req.headers.range)
   }
   send(res, join(root, '404.html'), 404)
 }).listen(port, () => console.log(`Preview: http://localhost:${port}${base}`))
