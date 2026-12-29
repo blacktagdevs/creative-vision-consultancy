@@ -8,7 +8,7 @@ import { useAdminContext } from '~/lib/admin/context'
 import { useReportDirty, type DirtyReporter } from '~/lib/admin/dirty'
 import type { AdminSection } from '~/lib/admin/types'
 import { uploadImageFile } from '~/lib/admin/upload'
-import { BUILT_IN, BUILT_IN_SECOND } from '~/lib/sections'
+import { BUILT_IN, BUILT_IN_SECOND, hasPhoto } from '~/lib/sections'
 
 // Mirror backend/src/lib/validation.js (FIELDS.sections).
 type Point = { title: string; text: string }
@@ -88,6 +88,9 @@ export function SectionEditor({
   const dirty = Object.keys(changedFields(values, section)).length > 0
   useReportDirty(section.key, dirty, onDirtyChange)
   const headingId = `section-${section.key}`
+  // On the FAQ page only the opening has a small label.
+  const hasLabel = !section.key.startsWith('faq_') || section.key === 'faq_header'
+  const shortText = section.key.startsWith('faq_')
 
   const change = (patch: Partial<Values>) => {
     setValues((v) => ({ ...v, ...patch }))
@@ -134,14 +137,16 @@ export function SectionEditor({
       <p className="mt-2 text-[14px] text-warm-gray-deep">{where}</p>
 
       <form onSubmit={save} noValidate className="mt-8 flex flex-col gap-6">
-        <Field label="Small label" hint="The short line above the heading. Leave blank to hide it.">
-          <TextInput maxLength={80} value={values.eyebrow} onChange={(e) => change({ eyebrow: e.target.value })} />
-        </Field>
+        {hasLabel && (
+          <Field label="Small label" hint="The short line above the heading. Leave blank to hide it.">
+            <TextInput maxLength={80} value={values.eyebrow} onChange={(e) => change({ eyebrow: e.target.value })} />
+          </Field>
+        )}
         <Field label="Heading" error={errors.title}>
           <TextInput maxLength={120} value={values.title} onChange={(e) => change({ title: e.target.value })} />
         </Field>
         <Field label="Text" error={errors.body} hint="A blank line starts a new paragraph.">
-          <TextArea rows={8} maxLength={2000} value={values.body} onChange={(e) => change({ body: e.target.value })} />
+          <TextArea rows={shortText ? 3 : 8} maxLength={2000} value={values.body} onChange={(e) => change({ body: e.target.value })} />
         </Field>
 
         {values.items.map((p, i) => (
@@ -156,7 +161,7 @@ export function SectionEditor({
           </fieldset>
         ))}
 
-        {section.key !== 'home_approach' && (
+        {hasPhoto(section.key) && (
           <SectionPhoto
             label={section.key === 'about_culture' ? 'Top photo' : 'Photo'}
             builtIn={BUILT_IN[section.key]}

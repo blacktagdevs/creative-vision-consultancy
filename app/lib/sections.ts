@@ -1,11 +1,14 @@
-// The fixed page sections the owner edits from the admin: two on the home page
-// and three on About. There are always exactly these; she changes their wording
-// and photos, not how many there are. Keys mirror migration 005 and SECTION_KEYS in backend/src/lib/validation.js.
+// The fixed page sections the owner edits from the admin: two on the home page,
+// three on About and six on the FAQ page. There are always exactly these; she changes their wording
+// and photos, not how many there are. Keys mirror migration 006 and SECTION_KEYS in backend/src/lib/validation.js.
 import { asset } from './asset'
 import { getJson } from './api'
 import { sized } from './image'
 
-export const SECTION_KEYS = ['home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture'] as const
+export const SECTION_KEYS = [
+  'home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture',
+  'faq_header', 'faq_general', 'faq_planning', 'faq_booking', 'faq_experience', 'faq_closing',
+] as const
 export type SectionKey = (typeof SECTION_KEYS)[number]
 
 export interface PageSection {
@@ -22,16 +25,19 @@ export interface PageSection {
   items: { title: string; text: string }[]
 }
 
-/** The two sections added in migration 005 are missing until the API has run it. */
+/** The FAQ page's sections, in page order. Each one's heading and text is the page section faq_<name>. */
+export const FAQ_SECTIONS = ['general', 'planning', 'booking', 'experience'] as const
+export type FaqSection = (typeof FAQ_SECTIONS)[number]
 
-type Added = 'home_approach' | 'about_culture'
+/** Sections added since launch are missing until the API has run their migration. */
+type Added = 'home_approach' | 'about_culture' | Extract<SectionKey, `faq_${string}`>
 export type PageSections = Record<Exclude<SectionKey, Added>, PageSection> & Partial<Record<Added, PageSection>>
 
 type Image = { src: string; alt: string }
 
 /** The photo each section shows until she uploads her own. The owner's
     section has none: it shows a "Portrait coming soon" panel instead. */
-export const BUILT_IN: Record<Exclude<SectionKey, 'home_approach'>, Image | null> = {
+export const BUILT_IN = {
   home_intro: { src: asset('/images/bride-robe-window.webp'), alt: 'A bride in a tulle robe seated by a sunlit window' },
   about_story: {
     src: asset('/images/couple-garden.webp'),
@@ -42,7 +48,14 @@ export const BUILT_IN: Record<Exclude<SectionKey, 'home_approach'>, Image | null
     src: asset('/images/tradition-couple.webp'),
     alt: 'A smiling couple in Ethiopian wedding dress, holding hands as they enter their reception',
   },
-}
+  faq_header: {
+    src: asset('/images/faq-table.webp'),
+    alt: 'A reception table with white roses, pink blooms and a floating candle',
+  },
+} satisfies Partial<Record<SectionKey, Image | null>>
+
+/** Whether a section has a photo at all. */
+export const hasPhoto = (key: SectionKey): key is keyof typeof BUILT_IN => key in BUILT_IN
 export const BUILT_IN_SECOND: Image = {
   src: asset('/images/tradition-dance.webp'),
   alt: 'Newlyweds dancing as guests in blue shower them with dollar bills',

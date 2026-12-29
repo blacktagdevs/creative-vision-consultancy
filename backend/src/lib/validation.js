@@ -122,8 +122,14 @@ const TYPES = {
 
 const STATUS = { type: 'enum', label: 'Status', values: ['draft', 'published'] }
 
-/** The page sections she can edit, in page order; mirrored in migration 005 and app/lib/sections.ts. */
-export const SECTION_KEYS = ['home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture']
+/** The page sections she can edit, in page order; mirrored in migration 006 and app/lib/sections.ts. */
+export const SECTION_KEYS = [
+  'home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture',
+  'faq_header', 'faq_general', 'faq_planning', 'faq_booking', 'faq_experience', 'faq_closing',
+]
+
+/** The FAQ page's sections; each has its heading in page_sections as faq_<name>. */
+export const FAQ_SECTIONS = ['general', 'planning', 'booking', 'experience']
 
 /** Fields only one section has. Sent for any other, they're ignored. */
 const SECTION_ONLY = { items: 'home_approach', image2_url: 'about_culture', image2_alt: 'about_culture' }
@@ -162,6 +168,7 @@ export const FIELDS = {
   faqs: {
     question: { type: 'text', label: 'Question', max: 200, required: true },
     answer: { type: 'text', label: 'Answer', max: 2000, required: true },
+    section: { type: 'enum', label: 'Section', values: FAQ_SECTIONS },
     status: STATUS,
   },
   // A heading and text are required: the layout has a place for each, and an

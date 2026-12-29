@@ -368,7 +368,7 @@ adminRouter.patch('/sections/:key', wrap(async (req, res) => {
     return { before, after }
   })
 
-  // Migrations 003 and 005 create every key, so a missing row means one hasn't run.
+  // Migrations 003, 005 and 006 create every key, so a missing row means one hasn't run.
   if (!result) return res.status(404).json({ error: 'Not found' })
   const { before, after } = result
   await purgeUnreferencedImages(

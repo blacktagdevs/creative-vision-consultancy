@@ -1,12 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Notice } from '~/components/admin/Notice'
 import { SectionEditor } from '~/components/admin/SectionEditor'
 import { UnsavedChangesGuard } from '~/components/admin/UnsavedChangesGuard'
-import { ApiError, apiGet } from '~/lib/admin/api'
-import { useAdminContext } from '~/lib/admin/context'
 import { useUnsavedForms, type DirtyReporter } from '~/lib/admin/dirty'
-import type { AdminSection, SectionKey } from '~/lib/admin/types'
+import type { SectionKey } from '~/lib/admin/types'
+import { usePageSections } from '~/lib/admin/usePageSections'
 
 export type SectionSlot = { key: SectionKey; heading: string; where: string }
 
@@ -28,27 +27,8 @@ export function PageSectionsScreen({
   /** More editors below the sections, sharing the unsaved-changes warning. */
   after?: (report: DirtyReporter) => ReactNode
 }) {
-  const { token, onUnauthorized } = useAdminContext()
-  const [sections, setSections] = useState<AdminSection[] | null>(null)
-  const [error, setError] = useState('')
+  const { sections, error, replace } = usePageSections()
   const { anyUnsaved, report } = useUnsavedForms()
-
-  useEffect(() => {
-    let alive = true
-    apiGet<{ sections: AdminSection[] }>('/admin/sections', token)
-      .then((res) => alive && setSections(res.sections))
-      .catch((err) => {
-        if (!alive) return
-        if (err instanceof ApiError && err.status === 401) return onUnauthorized()
-        setError('Could not load this page’s sections. Try refreshing the page.')
-      })
-    return () => {
-      alive = false
-    }
-  }, [token, onUnauthorized])
-
-  const replace = (next: AdminSection) =>
-    setSections((list) => list?.map((s) => (s.key === next.key ? next : s)) ?? null)
 
   return (
     <>
