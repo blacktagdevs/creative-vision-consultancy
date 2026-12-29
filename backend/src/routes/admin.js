@@ -1,7 +1,7 @@
-// Admin API for the three things the owner manages: services, portfolio
-// galleries and testimonials. They share one shape (list, create, edit, delete,
+// Admin API for the lists the owner manages: services, portfolio galleries,
+// testimonials and FAQs. They share one shape (list, create, edit, delete,
 // reorder, publish/unpublish), so the routes are generated from RESOURCES
-// rather than written out three times. Portfolio photos, the fixed page
+// rather than written out for each. Portfolio photos, the fixed page
 // sections, the home page service cards and uploads have their own routes below.
 //
 // Caps (LIMITS) are checked inside the create transaction under an advisory
@@ -17,7 +17,7 @@ import { wrap } from '../lib/http.js'
 import { requireAdmin } from '../lib/auth.js'
 import { deleteImages, imagesConfigured, ourImageId, uploadImage } from '../lib/images.js'
 import {
-  SECTION_KEYS, ValidationError, isUuid, slugify, uuidList, uuidParam, validateFields, validatePhoto,
+  SECTION_KEYS, ValidationError, isUuid, slugify, uuidList, uuidParam, validateFields, validatePhoto, validateSection,
 } from '../lib/validation.js'
 import { PHOTOS_SQL, portfolioListSql } from '../queries.js'
 
@@ -33,6 +33,7 @@ const RESOURCES = {
   // she decides otherwise.
   portfolio: { table: 'portfolio_items', limit: LIMITS.portfolio, slugFrom: 'title', noun: 'galleries', newAt: 'start' },
   testimonials: { table: 'testimonials', limit: LIMITS.testimonials, noun: 'testimonials', newAt: 'end' },
+  faqs: { table: 'faqs', limit: LIMITS.faqs, noun: 'questions', newAt: 'end' },
 }
 
 // Inline data URIs are a local-dev fallback only, so the admin works on a
@@ -84,7 +85,9 @@ async function purgeUnreferencedImages(urls) {
      UNION
      SELECT image_url FROM services WHERE image_url = ANY($1::text[])
      UNION
-     SELECT image_url FROM page_sections WHERE image_url = ANY($1::text[])`,
+     SELECT image_url FROM page_sections WHERE image_url = ANY($1::text[])
+     UNION
+     SELECT image2_url FROM page_sections WHERE image2_url = ANY($1::text[])`,
     [candidates]
   )
   const stillUsed = new Set(rows.map((r) => r.image_url))
@@ -331,7 +334,7 @@ adminRouter.patch('/portfolio/:id/photos/:photoId', wrap(async (req, res) => {
 // create or delete: each page always has exactly its sections.
 // ---------------------------------------------------------------------------
 
-const SECTION_COLS = 'key, eyebrow, title, body, image_url, image_alt, updated_at'
+const SECTION_COLS = 'key, eyebrow, title, body, image_url, image_alt, image2_url, image2_alt, items, updated_at'
 
 // GET /admin/sections — all of them, in the order the pages show them.
 adminRouter.get('/sections', wrap(async (_req, res) => {
@@ -345,7 +348,9 @@ adminRouter.get('/sections', wrap(async (_req, res) => {
 adminRouter.patch('/sections/:key', wrap(async (req, res) => {
   const { key } = req.params
   if (!SECTION_KEYS.includes(key)) return res.status(404).json({ error: 'Not found' })
-  const data = validateFields('sections', req.body, { partial: true, allowInline: inlineAllowed() })
+  const data = validateSection(key, req.body, { allowInline: inlineAllowed() })
+  // pg would send a JS array as a Postgres array; the column is jsonb.
+  if (data.items) data.items = JSON.stringify(data.items)
 
   const result = await withTransaction(async (client) => {
     const { rows: [before] } = await client.query(
@@ -363,12 +368,12 @@ adminRouter.patch('/sections/:key', wrap(async (req, res) => {
     return { before, after }
   })
 
-  // Migration 003 creates every key, so a missing row means it hasn't run.
+  // Migrations 003 and 005 create every key, so a missing row means one hasn't run.
   if (!result) return res.status(404).json({ error: 'Not found' })
   const { before, after } = result
-  if (before.image_url && before.image_url !== after.image_url) {
-    await purgeUnreferencedImages([before.image_url])
-  }
+  await purgeUnreferencedImages(
+    ['image_url', 'image2_url'].filter((c) => before[c] && before[c] !== after[c]).map((c) => before[c])
+  )
   res.json(after)
 }))
 

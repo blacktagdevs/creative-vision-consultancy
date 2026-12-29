@@ -6,8 +6,6 @@ import { useEffect, useRef, type RefObject } from 'react'
 import { MOTION } from './design'
 
 export const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n))
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t
-export const smooth = (t: number) => t * t * (3 - 2 * t)
 export const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Runs in <head>. If the app never starts, everything is shown after 4s. */
@@ -125,14 +123,14 @@ function wake() {
 
 /**
  * Calls `fn` with the element's position whenever the page scrolls or resizes.
- * Skipped for reduced motion unless `always` is set.
+ * Skipped for reduced motion.
  */
-export function useTrack(ref: RefObject<HTMLElement | null>, fn: (box: Box) => void, always = false) {
+export function useTrack(ref: RefObject<HTMLElement | null>, fn: (box: Box) => void) {
   const latest = useRef(fn)
   latest.current = fn
   useEffect(() => {
     const el = ref.current
-    if (!MOTION || !el || (!always && isCalm())) return
+    if (!MOTION || !el || isCalm()) return
     const track: Track = { el, fn: (box) => latest.current(box), now: null }
     if (tracks.size === 0) {
       window.addEventListener('scroll', wake, { passive: true })
@@ -147,5 +145,5 @@ export function useTrack(ref: RefObject<HTMLElement | null>, fn: (box: Box) => v
         window.removeEventListener('resize', wake)
       }
     }
-  }, [ref, always])
+  }, [ref])
 }

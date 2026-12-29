@@ -8,11 +8,21 @@ import { useAdminContext } from '~/lib/admin/context'
 import { useReportDirty, type DirtyReporter } from '~/lib/admin/dirty'
 import type { AdminSection } from '~/lib/admin/types'
 import { uploadImageFile } from '~/lib/admin/upload'
-import { BUILT_IN } from '~/lib/sections'
+import { BUILT_IN, BUILT_IN_SECOND } from '~/lib/sections'
 
 // Mirror backend/src/lib/validation.js (FIELDS.sections).
-type Values = { eyebrow: string; title: string; body: string; image_url: string | null; image_alt: string }
-type Errors = Partial<Record<'title' | 'body', string>>
+type Point = { title: string; text: string }
+type Values = {
+  eyebrow: string
+  title: string
+  body: string
+  image_url: string | null
+  image_alt: string
+  image2_url: string | null
+  image2_alt: string
+  items: Point[]
+}
+type Errors = Partial<Record<string, string>>
 
 const fromSection = (s: AdminSection): Values => ({
   eyebrow: s.eyebrow ?? '',
@@ -20,7 +30,14 @@ const fromSection = (s: AdminSection): Values => ({
   body: s.body,
   image_url: s.image_url,
   image_alt: s.image_alt ?? '',
+  image2_url: s.image2_url,
+  image2_alt: s.image2_alt ?? '',
+  items: s.items,
 })
+
+const trimmed = (items: Point[]) => items.map((p) => ({ title: p.title.trim(), text: p.text.trim() }))
+const samePoints = (a: Point[], b: Point[]) =>
+  a.length === b.length && a.every((p, i) => p.title === b[i].title && p.text === b[i].text)
 
 /** Only the fields that differ from what's saved, in the API's shape. */
 function changedFields(v: Values, saved: AdminSection): Record<string, unknown> {
@@ -30,11 +47,15 @@ function changedFields(v: Values, saved: AdminSection): Record<string, unknown> 
     body: v.body.trim(),
     image_url: v.image_url,
     image_alt: v.image_alt.trim() || null,
+    image2_url: v.image2_url,
+    image2_alt: v.image2_alt.trim() || null,
   }
   const patch: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(next)) {
     if (value !== (saved[key as keyof AdminSection] ?? null)) patch[key] = value
   }
+  const items = trimmed(v.items)
+  if (!samePoints(items, saved.items)) patch.items = items
   return patch
 }
 
@@ -60,13 +81,12 @@ export function SectionEditor({
   const [values, setValues] = useState<Values>(() => fromSection(section))
   const [errors, setErrors] = useState<Errors>({})
   const [error, setError] = useState('')
-  const [photoError, setPhotoError] = useState('')
-  const [uploading, setUploading] = useState(false)
+  const [uploads, setUploads] = useState(0)
+  const uploading = uploads > 0
   const [saving, setSaving] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
   const dirty = Object.keys(changedFields(values, section)).length > 0
   useReportDirty(section.key, dirty, onDirtyChange)
-  const builtIn = BUILT_IN[section.key]
   const headingId = `section-${section.key}`
 
   const change = (patch: Partial<Values>) => {
@@ -74,26 +94,19 @@ export function SectionEditor({
     setJustSaved(false)
   }
 
-  // Uploaded now, but only on the website once Save is pressed.
-  async function addPhoto(files: File[]) {
-    setUploading(true)
-    setPhotoError('')
-    try {
-      const { url } = await uploadImageFile(files[0], 'pages', token)
-      change({ image_url: url })
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) return onUnauthorized()
-      setPhotoError(messageFor(err))
-    } finally {
-      setUploading(false)
-    }
-  }
+  const changePoint = (index: number, patch: Partial<Point>) =>
+    change({ items: values.items.map((p, i) => (i === index ? { ...p, ...patch } : p)) })
+  const onUploading = (busy: boolean) => setUploads((n) => n + (busy ? 1 : -1))
 
   async function save(e: FormEvent) {
     e.preventDefault()
     const found: Errors = {}
     if (!values.title.trim()) found.title = 'Add a heading.'
     if (!values.body.trim()) found.body = 'Add some text.'
+    values.items.forEach((p, i) => {
+      if (!p.title.trim()) found[`title${i}`] = 'Add a heading.'
+      if (!p.text.trim()) found[`text${i}`] = 'Add some text.'
+    })
     setErrors(found)
     setError('')
     if (Object.keys(found).length > 0) return
@@ -131,35 +144,42 @@ export function SectionEditor({
           <TextArea rows={8} maxLength={2000} value={values.body} onChange={(e) => change({ body: e.target.value })} />
         </Field>
 
-        <div className="flex flex-col gap-4">
-          <p className="text-[14px] text-charcoal">Photo</p>
-          {!values.image_url && (
-            <div className="flex items-center gap-4 text-[14px] text-ink">
-              {builtIn ? (
-                <>
-                  <img src={builtIn.src} alt="" className="h-20 w-16 shrink-0 object-cover" />
-                  <span>The website shows this original photo until you add your own.</span>
-                </>
-              ) : (
-                <span>The website shows a “Portrait coming soon” panel until you add a photo.</span>
-              )}
-            </div>
-          )}
-          <ImageDropzone
-            previewUrl={values.image_url}
-            busy={uploading}
-            disabled={saving}
-            onFiles={addPhoto}
-            onReject={setPhotoError}
-            onRemove={() => change({ image_url: null })}
-          />
-          {photoError && <Notice tone="error">{photoError}</Notice>}
-          {values.image_url && (
-            <Field label="Photo description" hint="Describes the photo for people who can’t see it. Leave blank to use the heading.">
-              <TextInput maxLength={300} value={values.image_alt} onChange={(e) => change({ image_alt: e.target.value })} />
+        {values.items.map((p, i) => (
+          <fieldset key={i} className="flex flex-col gap-4 border-t border-line pt-6">
+            <legend className="sr-only">Point {i + 1}</legend>
+            <Field label={`Point ${i + 1} heading`} error={errors[`title${i}`]}>
+              <TextInput maxLength={80} value={p.title} onChange={(e) => changePoint(i, { title: e.target.value })} />
             </Field>
-          )}
-        </div>
+            <Field label={`Point ${i + 1} text`} error={errors[`text${i}`]}>
+              <TextArea rows={2} maxLength={300} value={p.text} onChange={(e) => changePoint(i, { text: e.target.value })} />
+            </Field>
+          </fieldset>
+        ))}
+
+        {section.key !== 'home_approach' && (
+          <SectionPhoto
+            label={section.key === 'about_culture' ? 'Top photo' : 'Photo'}
+            builtIn={BUILT_IN[section.key]}
+            url={values.image_url}
+            alt={values.image_alt}
+            disabled={saving}
+            onUploading={onUploading}
+            onUrl={(image_url) => change({ image_url })}
+            onAlt={(image_alt) => change({ image_alt })}
+          />
+        )}
+        {section.key === 'about_culture' && (
+          <SectionPhoto
+            label="Bottom photo"
+            builtIn={BUILT_IN_SECOND}
+            url={values.image2_url}
+            alt={values.image2_alt}
+            disabled={saving}
+            onUploading={onUploading}
+            onUrl={(image2_url) => change({ image2_url })}
+            onAlt={(image2_alt) => change({ image2_alt })}
+          />
+        )}
 
         {error && <Notice tone="error">{error}</Notice>}
         {justSaved && <Notice tone="success">Saved</Notice>}
@@ -174,5 +194,72 @@ export function SectionEditor({
         </div>
       </form>
     </section>
+  )
+}
+
+/* One of a section's photos. Uploaded as soon as it's chosen, but only on the
+   website once the section is saved. */
+function SectionPhoto({
+  label,
+  builtIn,
+  url,
+  alt,
+  disabled,
+  onUploading,
+  onUrl,
+  onAlt,
+}: {
+  label: string
+  /** What the website shows until she adds her own; null for the owner's portrait. */
+  builtIn: { src: string } | null
+  url: string | null
+  alt: string
+  disabled: boolean
+  onUploading: (busy: boolean) => void
+  onUrl: (url: string | null) => void
+  onAlt: (alt: string) => void
+}) {
+  const { token, onUnauthorized } = useAdminContext()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function add(files: File[]) {
+    setBusy(true)
+    onUploading(true)
+    setError('')
+    try {
+      onUrl((await uploadImageFile(files[0], 'pages', token)).url)
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) return onUnauthorized()
+      setError(messageFor(err))
+    } finally {
+      setBusy(false)
+      onUploading(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-[14px] text-charcoal">{label}</p>
+      {!url && (
+        <div className="flex items-center gap-4 text-[14px] text-ink">
+          {builtIn ? (
+            <>
+              <img src={builtIn.src} alt="" className="h-20 w-16 shrink-0 object-cover" />
+              <span>The website shows this original photo until you add your own.</span>
+            </>
+          ) : (
+            <span>The website shows a “Portrait coming soon” panel until you add a photo.</span>
+          )}
+        </div>
+      )}
+      <ImageDropzone previewUrl={url} busy={busy} disabled={disabled} onFiles={add} onReject={setError} onRemove={() => onUrl(null)} />
+      {error && <Notice tone="error">{error}</Notice>}
+      {url && (
+        <Field label={`${label} description`} hint="Describes the photo for people who can’t see it. Leave blank to use the heading.">
+          <TextInput maxLength={300} value={alt} onChange={(e) => onAlt(e.target.value)} />
+        </Field>
+      )}
+    </div>
   )
 }

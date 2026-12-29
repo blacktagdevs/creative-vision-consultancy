@@ -55,6 +55,12 @@ export interface Testimonial {
   event_label: string | null
 }
 
+export interface Faq {
+  id: string
+  question: string
+  answer: string
+}
+
 /** A gallery with the first few of its photos, for the living gallery cards. */
 export interface GalleryWithPhotos extends PortfolioItem {
   photos: Photo[]

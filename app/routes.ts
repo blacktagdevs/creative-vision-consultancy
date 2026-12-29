@@ -16,6 +16,7 @@ export default (async () => {
       route('services', 'routes/services.tsx'),
       route('gallery', 'routes/gallery.tsx'),
       route('gallery/:slug', hasGalleries ? 'routes/gallery-item.tsx' : 'routes/gallery-item-live.tsx'),
+      route('faq', 'routes/faq.tsx'),
       route('inquire', 'routes/inquire.tsx'),
     ]),
     // Client-only: no loaders, and not in the prerender list, so GitHub Pages
@@ -27,6 +28,7 @@ export default (async () => {
       route('services', 'routes/admin/services.tsx'),
       route('services/:id', 'routes/admin/service-edit.tsx'),
       route('testimonials', 'routes/admin/testimonials.tsx'),
+      route('faqs', 'routes/admin/faqs.tsx'),
       route('home-page', 'routes/admin/home-page.tsx'),
       route('about-page', 'routes/admin/about-page.tsx'),
     ]),

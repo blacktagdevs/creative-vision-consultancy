@@ -46,6 +46,13 @@ publicRouter.get('/testimonials', wrap(async (_req, res) => {
   res.json({ testimonials: rows })
 }))
 
+publicRouter.get('/faqs', wrap(async (_req, res) => {
+  const { rows } = await query(
+    `SELECT id, question, answer FROM faqs WHERE status = 'published' ORDER BY sort_order, created_at`
+  )
+  res.json({ faqs: rows })
+}))
+
 // The home page's service cards: the services she picked, in card order.
 // A slot that's empty or holds a draft is left out, so the page shows fewer.
 publicRouter.get('/home-features', wrap(async (_req, res) => {
@@ -59,7 +66,7 @@ publicRouter.get('/home-features', wrap(async (_req, res) => {
 // The fixed page sections, keyed by section: { home_intro: {...}, ... }. They
 // have no draft state; what she saves is what the site shows.
 publicRouter.get('/sections', wrap(async (_req, res) => {
-  const { rows } = await query('SELECT key, eyebrow, title, body, image_url, image_alt FROM page_sections')
+  const { rows } = await query('SELECT key, eyebrow, title, body, image_url, image_alt, image2_url, image2_alt, items FROM page_sections')
   const sections = {}
   for (const { key, ...section } of rows) {
     if (SECTION_KEYS.includes(key)) sections[key] = section

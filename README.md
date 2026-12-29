@@ -11,7 +11,7 @@ The [Creative Vision Consultancy](https://www.cvconsultancy.co/) site refresh. T
 
 ## How content gets to the site
 
-The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)** and **testimonials (max 8)** from the admin at `/admin`. She can also edit the wording and photo of three **fixed page sections**: the home page's "A Full-Service Studio" section (admin → Home page) and the About page's two sections (admin → About page). Those sections can't be added to or removed. On the home page she also picks which three of her services the service cards show; each card takes its name, first paragraph and photo from that service. Everything else is hard-coded. Gallery photos are added many at a time: each one uploads on its own and is saved as it arrives, so a photo that fails (or a closed tab) doesn't cost her the others ([app/lib/admin/photo-queue.ts](app/lib/admin/photo-queue.ts)). Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
+The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photos each)**, **testimonials (max 8)** and **FAQs (max 20)** from the admin at `/admin`. She can also edit the wording and photos of five **fixed page sections**: the home page's opening section and "The CVC Approach" (admin → Home page), and the About page's three sections (admin → About page). Those sections can't be added to or removed. On the home page she also picks which three of her services the service cards show; each card takes its name, first paragraph and photo from that service. Everything else is hard-coded. Gallery photos are added many at a time: each one uploads on its own and is saved as it arrives, so a photo that fails (or a closed tab) doesn't cost her the others ([app/lib/admin/photo-queue.ts](app/lib/admin/photo-queue.ts)). Inquiries are not in the admin: they arrive in her Dubsado account, and the dashboard links there.
 
 1. She saves a change in the admin. The API writes it to Postgres.
 2. **Visitors see it on their next page load.** Every page is prerendered, then re-fetches its content from the public API in the browser (`clientLoader` + [app/lib/live.ts](app/lib/live.ts)), the same way Craft Cart works. If the API can't be reached, the page keeps its prerendered content.
@@ -56,19 +56,19 @@ The backend suite runs against a real Postgres. It refuses to run unless the dat
 
 ## API
 
-Public (published rows only, in the owner's order): `GET /services`, `GET /portfolio`, `GET /portfolio/:slug`, `GET /testimonials`, `GET /sections` (the fixed page sections, keyed by section), and `GET /home-features` (the services picked for the home page cards, in card order; empty or draft picks are left out).
+Public (published rows only, in the owner's order): `GET /services`, `GET /portfolio`, `GET /portfolio/:slug`, `GET /testimonials`, `GET /faqs`, `GET /sections` (the fixed page sections, keyed by section), and `GET /home-features` (the services picked for the home page cards, in card order; empty or draft picks are left out).
 
 Admin (magic-link session from `POST /admin/auth/request {email}`, emailed through Loops):
 
 | Route | |
 |---|---|
-| `GET/POST /admin/{services,portfolio,testimonials}` | List with `{count, limit}`; create. Over the cap returns `409 {code: 'limit_reached'}` |
+| `GET/POST /admin/{services,portfolio,testimonials,faqs}` | List with `{count, limit}`; create. Over the cap returns `409 {code: 'limit_reached'}` |
 | `GET/PATCH/DELETE /admin/{…}/:id` | Edit only the fields sent; delete removes its Cloudflare images after commit |
 | `PUT /admin/{…}/order {ids}` | Full new order. A stale list gets `409` |
 | `POST /admin/portfolio/:id/photos {add, remove_ids}` | One transaction; capped at 40 per gallery |
 | `PUT /admin/portfolio/:id/photos/order`, `PATCH …/photos/:photoId {alt}` | Photo order and descriptions |
 | `accent` on a gallery | One of `blush`, `sage`, `champagne`, `dusk`, `clay` (default `blush`). Tints its card on `/gallery`, its page header and its home tile. Tones live in `app/app.css` and [app/lib/accent.ts](app/lib/accent.ts) |
-| `GET /admin/sections`, `PATCH /admin/sections/:key` | The fixed page sections (`home_intro`, `about_story`, `about_owner`): small label, heading, text (blank line = new paragraph), photo and its description. No create or delete. A section with no photo shows the site's built-in one (`BUILT_IN` in [app/lib/sections.ts](app/lib/sections.ts)), or the portrait placeholder on About |
+| `GET /admin/sections`, `PATCH /admin/sections/:key` | The fixed page sections (`home_intro`, `home_approach`, `about_story`, `about_owner`, `about_culture`): small label, heading, text (blank line = new paragraph), photo and its description. `home_approach` has three `items` (`{title, text}`) and no photo; `about_culture` has a second photo (`image2_url`, `image2_alt`). No create or delete. A section with no photo shows the site's built-in one (`BUILT_IN` in [app/lib/sections.ts](app/lib/sections.ts)), or the portrait placeholder on About |
 | `GET /admin/home-features`, `PUT /admin/home-features {service_ids}` | The three home page service cards. The PUT sets all three at once (so two cards can swap) and needs three different published services. Deleting a picked service empties its card |
 | `POST /admin/upload {data, kind}` | Base64 image to Cloudflare Images (`503` if not configured) |
 
@@ -89,17 +89,16 @@ Admin (magic-link session from `POST /admin/auth/request {email}`, emailed throu
 
 ## Design versions
 
-Three looks are built from one codebase, chosen at build time with `VITE_DESIGN` ([app/lib/design.ts](app/lib/design.ts)):
+Two looks are built from one codebase, chosen at build time with `VITE_DESIGN` ([app/lib/design.ts](app/lib/design.ts)):
 
 | `VITE_DESIGN` | |
 |---|---|
 | not set | The live look, unchanged |
 | `quiet` | The same layouts with motion, and the living gallery |
-| `focus` | "Into focus": its own home page and page headers, plum and lilac, plus the same motion and living gallery |
 
-Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. To put one live, set `VITE_DESIGN` in the build step of [deploy-pages.yml](.github/workflows/deploy-pages.yml), then remove the other two.
+Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. To put one live, set `VITE_DESIGN` in the build step of [deploy-pages.yml](.github/workflows/deploy-pages.yml), then remove the other.
 
-**Preview services on Railway** (`cvc-quiet` and `cvc-focus`) are created and updated by [scripts/deploy-previews.sh](scripts/deploy-previews.sh). They run from the repo root using [railway.json](railway.json): one service per design, with the variables `VITE_DESIGN`, `VITE_API_BASE_URL` and `BASE_PATH=/`. They only read the public API, and send `noindex` so search engines skip them. Unless a preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
+**The preview service on Railway** (`cvc-quiet`) is created and updated by [scripts/deploy-previews.sh](scripts/deploy-previews.sh). It runs from the repo root using [railway.json](railway.json), with the variables `VITE_DESIGN=quiet`, `VITE_API_BASE_URL` and `BASE_PATH=/`. It only reads the public API, and sends `noindex` so search engines skip it. When a change needs both, deploy the API first: the site leaves out a section or the FAQs if the API doesn't have them yet. Unless the preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
 
 ## Content notes
 
@@ -107,14 +106,15 @@ Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/l
 - The logo (`public/images/logo.png`, via [app/components/Logo.tsx](app/components/Logo.tsx)) is the client's 500px PNG with its empty margins cropped. It's in the nav, footer, admin header and sign-in screen; over the home hero it is flattened to white. The favicon is still the "CVC" monogram, because the script wordmark is unreadable at 16px.
 - The social/corporate and consulting teaser photos on the home page are Unsplash stand-ins, marked `IMAGE:` in [app/routes/home.tsx](app/routes/home.tsx).
 - The owner portrait on About is a placeholder until she uploads one in admin → About page.
+- The FAQ answers and the About page's "Rooted in Culture" text are starting copy written from what the site already said (migration 005), not words she supplied. She can change them in the admin.
 - Copy edits from the brief: "birthdays celebrations" became "birthday celebrations"; "Month of Coordination" became "Month-of Coordination".
 - Service descriptions are plain text (blank line = new paragraph) plus an optional bullet list. That was chosen over rich text so nothing she pastes can inject markup into the prerendered pages.
 
 ## Status
 
-- [x] Backend: schema, caps, ordering, photos, Cloudflare Images, auth (51 tests)
-- [x] Public pages: Home, About, Services, Gallery + gallery pages, Inquire; responsive, prerendered
-- [x] Admin UI (login, dashboard, galleries with photos and color, services, testimonials, Home and About page sections, home page service cards)
+- [x] Backend: schema, caps, ordering, photos, Cloudflare Images, auth (73 tests)
+- [x] Public pages: Home, About, Services, Gallery + gallery pages, FAQ, Inquire; responsive, prerendered
+- [x] Admin UI (login, dashboard, galleries with photos and color, services, testimonials, FAQs, Home and About page sections, home page service cards)
 - [x] Railway: Postgres + API deployed, real brief content seeded (services published, galleries as drafts)
 - [x] GitHub Pages: deploying from Actions, live at the project URL
 - [x] Cloudflare Images: keys on Railway, image sizes created, upload/resize/delete verified

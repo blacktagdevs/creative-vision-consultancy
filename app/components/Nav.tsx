@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { FOCUS } from '~/lib/design'
 import { LOGIN, NAV, SITE } from '~/lib/site'
 import { Logo } from './Logo'
 
@@ -15,8 +14,7 @@ import { Logo } from './Logo'
 export function Nav() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  // The pages that open on a photo or a dark block, marked data-hero.
-  const hasHero = pathname === '/' || (FOCUS && !pathname.startsWith('/admin') && !/^\/gallery\/./.test(pathname))
+  const hasHero = pathname === '/' // its opening photo is marked data-hero
   const [pastHero, setPastHero] = useState(false)
 
   useEffect(() => {
@@ -62,7 +60,7 @@ export function Nav() {
             <Logo white={light} className="h-12 sm:h-14" />
           </Link>
           <nav aria-label="Main" className="hidden md:block">
-            <ul className="flex items-center gap-9 text-[11px] uppercase tracking-[0.22em] lg:gap-11">
+            <ul className="flex items-center gap-5 text-[11px] uppercase tracking-[0.16em] lg:gap-9 lg:tracking-[0.22em] xl:gap-11">
               {NAV.map((item) => (
                 <li key={item.to}>
                   <NavLink

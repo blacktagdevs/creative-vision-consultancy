@@ -5,7 +5,7 @@ import { CapCounter } from '~/components/admin/CapCounter'
 import { Notice } from '~/components/admin/Notice'
 import { ApiError, apiGet } from '~/lib/admin/api'
 import { useAdminContext } from '~/lib/admin/context'
-import type { AdminGallery, AdminService, AdminTestimonial, ListResponse } from '~/lib/admin/types'
+import type { AdminFaq, AdminGallery, AdminService, AdminTestimonial, ListResponse } from '~/lib/admin/types'
 
 export const meta: Route.MetaFunction = () => [
   { title: 'Dashboard | CVC Admin' },
@@ -16,6 +16,7 @@ type Lists = {
   galleries: ListResponse<AdminGallery>
   services: ListResponse<AdminService>
   testimonials: ListResponse<AdminTestimonial>
+  faqs: ListResponse<AdminFaq>
 }
 
 export default function Dashboard() {
@@ -29,9 +30,10 @@ export default function Dashboard() {
       apiGet<ListResponse<AdminGallery>>('/admin/portfolio', token),
       apiGet<ListResponse<AdminService>>('/admin/services', token),
       apiGet<ListResponse<AdminTestimonial>>('/admin/testimonials', token),
+      apiGet<ListResponse<AdminFaq>>('/admin/faqs', token),
     ])
-      .then(([galleries, services, testimonials]) => {
-        if (alive) setLists({ galleries, services, testimonials })
+      .then(([galleries, services, testimonials, faqs]) => {
+        if (alive) setLists({ galleries, services, testimonials, faqs })
       })
       .catch((err) => {
         if (!alive) return
@@ -92,12 +94,23 @@ export default function Dashboard() {
           )}
         </Card>
 
+        <Card title="FAQ" to="/admin/faqs">
+          {lists ? (
+            <>
+              <CapCounter count={lists.faqs.count} limit={lists.faqs.limit} noun="questions" />
+              <p className="text-[15px] text-ink">{shown(lists.faqs.items)} shown on website</p>
+            </>
+          ) : (
+            <Loading />
+          )}
+        </Card>
+
         <Card title="Home page" to="/admin/home-page">
-          <p className="text-[15px] text-ink">The “A Full-Service Studio” section, and which services the three cards show.</p>
+          <p className="text-[15px] text-ink">The opening section, The CVC Approach, and which services the three cards show.</p>
         </Card>
 
         <Card title="About page" to="/admin/about-page">
-          <p className="text-[15px] text-ink">Its two sections, including the owner’s portrait.</p>
+          <p className="text-[15px] text-ink">Its three sections, including the owner’s portrait.</p>
         </Card>
 
         <section className="flex flex-col border border-line bg-ivory-deep p-6 md:p-8" aria-labelledby="inquiries-heading">
@@ -142,7 +155,7 @@ function Card({ title, to, children }: { title: string; to: string; children: Re
         className="mt-8 inline-flex min-h-11 w-fit items-center border-b border-charcoal pb-1 text-[11px] uppercase tracking-[0.3em] text-charcoal"
       >
         Manage
-        <span className="sr-only"> {title.toLowerCase()}</span>
+        <span className="sr-only"> {title === 'FAQ' ? title : title.toLowerCase()}</span>
       </Link>
     </section>
   )

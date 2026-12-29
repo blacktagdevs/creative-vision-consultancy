@@ -17,9 +17,6 @@
   --color-warm-gray-deep: #6f6359;
   --color-rose: #c9a99b;
   --color-rose-deep: #a8857a;
-  /* Only used by the "Into focus" design; see motion.css. */
-  --color-lilac: #d3c8e6;
-  --color-petal: #f3d5e0;
 
   /* Per-gallery accents. -tint is the background, -hover its deepened state,
      -deep the small-label tone. Charcoal on every tint is 10.6:1 or better and
@@ -48,6 +45,10 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* The fixed header's height once it's on ivory (see Nav). */
+    --nav-h: 68px;
+    @variant sm { --nav-h: 76px; }
+    @variant lg { --nav-h: 80px; }
   }
   body {
     @apply bg-ivory text-charcoal font-sans font-light antialiased;
@@ -93,4 +94,15 @@
 @keyframes fade {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* FAQ answers ease open where the browser can animate to a natural height. */
+@supports (interpolate-size: allow-keywords) {
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.35s ease, content-visibility 0.35s allow-discrete;
+  }
+  .faq[open]::details-content { height: auto; }
 }

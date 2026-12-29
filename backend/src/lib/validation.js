@@ -1,4 +1,4 @@
-// Payload validation for the admin's three resources, plus the fixed page sections. Each resource describes
+// Payload validation for the admin's resources, plus the fixed page sections. Each resource describes
 // its fields once (see FIELDS below) and the same description serves create,
 // where required fields must be present, and edit, where only the fields sent
 // are checked but a required one still can't be blanked.
@@ -101,6 +101,18 @@ const TYPES = {
     if (value === null || value === '') return null
     return imageUrl(value, f.label, opts)
   },
+  // A fixed number of { title, text } points; the layout has a place for each.
+  points(value, f) {
+    if (!Array.isArray(value) || value.length !== f.count) throw new ValidationError(`${f.label} must have exactly ${f.count} entries`)
+    return value.map((p, i) => {
+      const part = (key, label, max) => {
+        const v = TYPES.text(p?.[key] ?? null, { label: `${label} of point ${i + 1}`, max })
+        if (!v) throw new ValidationError(`${label} of point ${i + 1} is required`)
+        return v
+      }
+      return { title: part('title', 'Heading', 80), text: part('text', 'Text', 300) }
+    })
+  },
   uuid(value, f) {
     if (value === null || value === '') return null
     if (!isUuid(value)) throw new ValidationError(`${f.label} is not valid`)
@@ -110,8 +122,11 @@ const TYPES = {
 
 const STATUS = { type: 'enum', label: 'Status', values: ['draft', 'published'] }
 
-/** The page sections she can edit; mirrored in migration 003 and app/lib/sections.ts. */
-export const SECTION_KEYS = ['home_intro', 'about_story', 'about_owner']
+/** The page sections she can edit, in page order; mirrored in migration 005 and app/lib/sections.ts. */
+export const SECTION_KEYS = ['home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture']
+
+/** Fields only one section has. Sent for any other, they're ignored. */
+const SECTION_ONLY = { items: 'home_approach', image2_url: 'about_culture', image2_alt: 'about_culture' }
 
 export const FIELDS = {
   services: {
@@ -144,6 +159,11 @@ export const FIELDS = {
     event_label: { type: 'text', label: 'Event', max: 120 },
     status: STATUS,
   },
+  faqs: {
+    question: { type: 'text', label: 'Question', max: 200, required: true },
+    answer: { type: 'text', label: 'Answer', max: 2000, required: true },
+    status: STATUS,
+  },
   // A heading and text are required: the layout has a place for each, and an
   // empty one would leave a hole on the page. No photo means the built-in one.
   sections: {
@@ -152,6 +172,9 @@ export const FIELDS = {
     body: { type: 'text', label: 'Text', max: 2000, required: true },
     image_url: { type: 'image', label: 'Photo' },
     image_alt: { type: 'text', label: 'Photo description', max: 300 },
+    image2_url: { type: 'image', label: 'Second photo' },
+    image2_alt: { type: 'text', label: 'Second photo description', max: 300 },
+    items: { type: 'points', label: 'The points', count: 3 },
   },
 }
 
@@ -177,6 +200,12 @@ export function validateFields(resource, body, { partial = false, allowInline = 
     out[key] = value
   }
   return out
+}
+
+/** An edit to one page section: the fields sent, minus any that section doesn't have. */
+export function validateSection(key, body, opts) {
+  const own = Object.fromEntries(Object.entries(body && typeof body === 'object' ? body : {}).filter(([f]) => !SECTION_ONLY[f] || SECTION_ONLY[f] === key))
+  return validateFields('sections', own, { ...opts, partial: true })
 }
 
 /** A photo being added to a gallery. */
