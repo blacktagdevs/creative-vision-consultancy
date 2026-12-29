@@ -10,7 +10,7 @@ export type Status = 'draft' | 'published'
 
 /** One of the fixed page sections (two on the home page, three on About), as the admin edits it. */
 export type { SectionKey } from '~/lib/sections'
-import type { PageSection, SectionKey } from '~/lib/sections'
+import type { FaqSection, PageSection, SectionKey } from '~/lib/sections'
 export interface AdminSection extends PageSection {
   key: SectionKey
   updated_at: string
@@ -80,6 +80,7 @@ export interface AdminTestimonial {
 
 export interface AdminFaq {
   id: string
+  section: FaqSection
   question: string
   answer: string
   sort_order: number

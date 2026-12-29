@@ -1,5 +1,5 @@
 // The questions on /faq. They share the generic list routes, so this covers
-// what is particular to them: what's required, what the public sees, the cap.
+// what is particular to them: what's required, what the public sees, the page's sections, the cap.
 import { describe, it, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { admin, api, newFaq, resetDb, useServer } from './helpers.js'
@@ -30,7 +30,7 @@ describe('faqs', () => {
     assert.equal(f.status, 'draft')
     assert.deepEqual(await shown(), [])
     await admin(`/faqs/${f.id}`, { method: 'PATCH', body: { status: 'published' } })
-    assert.deepEqual((await api('/faqs')).body.faqs, [{ id: f.id, question: f.question, answer: f.answer }])
+    assert.deepEqual((await api('/faqs')).body.faqs, [{ id: f.id, section: 'general', question: f.question, answer: f.answer }])
   })
 
   it('follows her order, and forgets deleted ones', async () => {
@@ -41,6 +41,17 @@ describe('faqs', () => {
     assert.deepEqual(await shown(), ['C?', 'A?', 'B?'])
     assert.equal((await admin(`/faqs/${ids[0]}`, { method: 'DELETE' })).status, 204)
     assert.deepEqual(await shown(), ['C?', 'B?'])
+  })
+
+  it('sits in one of the page’s sections, and can move', async () => {
+    const { body: f } = await add({ section: 'booking', status: 'published' })
+    assert.equal(f.section, 'booking')
+    const moved = await admin(`/faqs/${f.id}`, { method: 'PATCH', body: { section: 'experience' } })
+    assert.equal(moved.body.section, 'experience')
+    assert.equal((await api('/faqs')).body.faqs[0].section, 'experience')
+    for (const section of ['elsewhere', null, '']) {
+      assert.equal((await admin(`/faqs/${f.id}`, { method: 'PATCH', body: { section } })).status, 400)
+    }
   })
 
   it('stops at the cap', async () => {

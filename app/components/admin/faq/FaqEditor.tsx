@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from 'react'
-import { Field, TextArea, TextInput } from '~/components/admin/Field'
+import { Field, Select, TextArea, TextInput } from '~/components/admin/Field'
 import { Notice } from '~/components/admin/Notice'
 import { ShowOnSiteToggle } from '~/components/admin/ShowOnSiteToggle'
 import { useReportDirty, type DirtyReporter } from '~/lib/admin/dirty'
 import type { AdminFaq } from '~/lib/admin/types'
+import { FAQ_SECTIONS, type FaqSection } from '~/lib/sections'
 import { messageFor } from '~/components/admin/service/errors'
 
 // Mirror backend/src/lib/validation.js (FIELDS.faqs).
-type Values = { question: string; answer: string }
+type Values = { question: string; answer: string; section: FaqSection }
 type Errors = Partial<Record<keyof Values, string>>
+/** What each section of the page is called, as she has it now. */
+export type SectionNames = Record<FaqSection, string>
 
-const fromItem = (f: AdminFaq): Values => ({ question: f.question, answer: f.answer })
+const fromItem = (f: AdminFaq): Values => ({ question: f.question, answer: f.answer, section: f.section })
 
 function validate(v: Values): Errors {
   const errors: Errors = {}
@@ -19,7 +22,7 @@ function validate(v: Values): Errors {
   return errors
 }
 
-const payload = (v: Values) => ({ question: v.question.trim(), answer: v.answer.trim() })
+const payload = (v: Values) => ({ question: v.question.trim(), answer: v.answer.trim(), section: v.section })
 
 /** Only the fields that differ from the saved question. */
 function changedFields(v: Values, saved: AdminFaq): Partial<Values> {
@@ -27,17 +30,20 @@ function changedFields(v: Values, saved: AdminFaq): Partial<Values> {
   const patch: Partial<Values> = {}
   if (next.question !== saved.question) patch.question = next.question
   if (next.answer !== saved.answer) patch.answer = next.answer
+  if (next.section !== saved.section) patch.section = next.section
   return patch
 }
 
 function FaqFields({
   values,
   errors,
+  names,
   onChange,
   autoFocus = false,
 }: {
   values: Values
   errors: Errors
+  names: SectionNames
   onChange: (patch: Partial<Values>) => void
   /** The new-question form opens below the list; focusing it also scrolls it into view. */
   autoFocus?: boolean
@@ -50,6 +56,15 @@ function FaqFields({
       <Field label="Answer" error={errors.answer} hint="A blank line starts a new paragraph.">
         <TextArea rows={5} maxLength={2000} value={values.answer} onChange={(e) => onChange({ answer: e.target.value })} />
       </Field>
+      <Field label="Section">
+        <Select value={values.section} onChange={(e) => onChange({ section: e.target.value as FaqSection })}>
+          {FAQ_SECTIONS.map((key) => (
+            <option key={key} value={key}>
+              {names[key]}
+            </option>
+          ))}
+        </Select>
+      </Field>
     </>
   )
 }
@@ -58,6 +73,7 @@ function FaqFields({
    changes, so the owner can see at a glance which rows are unsaved. */
 export function FaqEditor({
   item,
+  names,
   busy,
   onSave,
   onShown,
@@ -65,6 +81,7 @@ export function FaqEditor({
   onDirtyChange,
 }: {
   item: AdminFaq
+  names: SectionNames
   busy: boolean
   onSave: (patch: Record<string, unknown>) => Promise<void>
   onShown: (next: boolean) => void
@@ -105,7 +122,7 @@ export function FaqEditor({
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-5">
-      <FaqFields values={values} errors={errors} onChange={change} />
+      <FaqFields values={values} errors={errors} names={names} onChange={change} />
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <ShowOnSiteToggle checked={item.status === 'published'} disabled={busy || saving} onChange={onShown} />
@@ -136,22 +153,26 @@ export function FaqEditor({
   )
 }
 
-/* The "new question" row. */
+/* The "new question" row, opened from the section it will sit in. */
 export function NewFaqForm({
+  section,
+  names,
   onCreate,
   onDone,
   onDirtyChange,
 }: {
+  section: FaqSection
+  names: SectionNames
   onCreate: (body: object) => Promise<unknown>
   onDone: () => void
   onDirtyChange?: DirtyReporter
 }) {
-  const [values, setValues] = useState<Values>({ question: '', answer: '' })
+  const [values, setValues] = useState<Values>({ question: '', answer: '', section })
   const [errors, setErrors] = useState<Errors>({})
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   // Anything typed counts until it's added (the form then closes) or cancelled.
-  useReportDirty('new', !saving && Object.values(values).some((v) => v.trim() !== ''), onDirtyChange)
+  useReportDirty('new', !saving && Boolean(values.question.trim() || values.answer.trim()), onDirtyChange)
 
   async function add(e: FormEvent) {
     e.preventDefault()
@@ -172,12 +193,13 @@ export function NewFaqForm({
   return (
     <form onSubmit={add} noValidate className="flex flex-col gap-5">
       <div>
-        <h2 className="text-[28px] leading-tight">New question</h2>
+        <h3 className="text-[24px] leading-tight">New question</h3>
         <p className="mt-2 text-[14px] text-ink">It starts hidden. Turn on Show on website when you’re ready.</p>
       </div>
       <FaqFields
         values={values}
         errors={errors}
+        names={names}
         onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
         autoFocus
       />

@@ -48,7 +48,7 @@ publicRouter.get('/testimonials', wrap(async (_req, res) => {
 
 publicRouter.get('/faqs', wrap(async (_req, res) => {
   const { rows } = await query(
-    `SELECT id, question, answer FROM faqs WHERE status = 'published' ORDER BY sort_order, created_at`
+    `SELECT id, section, question, answer FROM faqs WHERE status = 'published' ORDER BY sort_order, created_at`
   )
   res.json({ faqs: rows })
 }))

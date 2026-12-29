@@ -1,8 +1,9 @@
-// The fixed page sections: two on the home page and three on About. She edits
+// The fixed page sections: two on the home page, three on About
+// and six on the FAQ page. She edits
 // their wording and photos; there are always exactly these, so nothing can add
 // or remove one.
 //
-// resetDb() leaves page_sections alone (migrations 003 and 005 seed it), so each test
+// resetDb() leaves page_sections alone (migrations 003, 005 and 006 seed it), so each test
 // sets the fields it reads instead of relying on the launch copy.
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
@@ -10,7 +11,10 @@ import { admin, api, useServer } from './helpers.js'
 
 useServer()
 
-const KEYS = ['home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture']
+const KEYS = [
+  'home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture',
+  'faq_header', 'faq_general', 'faq_planning', 'faq_booking', 'faq_experience', 'faq_closing',
+]
 const POINTS = [1, 2, 3].map((n) => ({ title: `Point ${n}`, text: `Text ${n}` }))
 const IMG = 'https://media.example.com/cvc/pages/a.jpg'
 

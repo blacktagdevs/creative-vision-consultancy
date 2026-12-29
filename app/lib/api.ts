@@ -1,6 +1,8 @@
 // The API this site is built from. At build time the prerender reads it to
 // produce static pages; in the browser only the admin talks to it.
 import type { Accent } from './accent'
+import type { FaqSection } from './sections'
+
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '')
 
 export type ServiceCategory = 'wedding' | 'social_corporate'
@@ -57,6 +59,8 @@ export interface Testimonial {
 
 export interface Faq {
   id: string
+  /** Missing until the API has run migration 006. */
+  section?: FaqSection
   question: string
   answer: string
 }
