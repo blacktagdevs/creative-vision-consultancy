@@ -4,13 +4,13 @@ import type { Route } from './+types/home'
 import { CtaBand } from '~/components/CtaBand'
 import { Approach } from '~/components/Approach'
 import { Framed } from '~/components/Framed'
+import { HeroFilm } from '~/components/HeroFilm'
 import { lines, rise, Wipe, Words } from '~/components/Motion'
 import { SectionText } from '~/components/SectionText'
 import { Testimonials } from '~/components/Testimonials'
 import { getJson, type PortfolioItem, type Service, type Testimonial } from '~/lib/api'
 import { pageMeta } from '~/lib/site'
 import { ACCENT, accentOf } from '~/lib/accent'
-import { asset } from '~/lib/asset'
 import { sized } from '~/lib/image'
 import { live } from '~/lib/live'
 import { clamp, useTrack } from '~/lib/motion'
@@ -64,28 +64,22 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { portfolio, testimonials, intro, approach, featured } = loaderData
   const introImage = sectionImage('home_intro', intro)
   const hero = useRef<HTMLElement>(null)
-  const heroPhoto = useRef<HTMLDivElement>(null)
-  // The hero photo drifts more slowly than the page.
+  const heroFilm = useRef<HTMLDivElement>(null)
+  // The hero film drifts more slowly than the page.
   useTrack(hero, ({ top, vh }) => {
-    if (heroPhoto.current) heroPhoto.current.style.transform = `translate3d(0,${(clamp(-top / vh) * 18).toFixed(2)}%,0)`
+    if (heroFilm.current) heroFilm.current.style.transform = `translate3d(0,${(clamp(-top / vh) * 18).toFixed(2)}%,0)`
   })
   return (
     <>
-      {/* HERO — the photo is a portrait with the bride centred, so the words sit
-          low and left on a gradient instead of across her face (as they did in
-          the stock-photo draft). The top scrim keeps the blended nav legible
-          against a bright sky. */}
+      {/* HERO — clips from a wedding film. The words sit low and left on a
+          gradient, clear of the faces. The top scrim keeps the blended nav
+          legible against a bright sky. */}
       <section ref={hero} data-hero className="relative h-svh min-h-[620px] overflow-hidden bg-charcoal">
-        <div ref={heroPhoto} className="h-full w-full">
-          <img
-            src={asset('/images/hero-floral-arch.webp')}
-            alt="A bride in an off-the-shoulder gown beneath a floral arch of lavender and pink blooms"
-            className="arrive h-full w-full object-cover object-[50%_22%]"
-            fetchPriority="high"
-          />
+        <div ref={heroFilm} className="h-full w-full">
+          <HeroFilm />
         </div>
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 via-45% to-transparent to-70% md:bg-gradient-to-tr md:from-black/70 md:via-black/20 md:via-40% md:to-transparent md:to-65%" />
+        <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-black/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 via-45% to-transparent to-75% md:bg-gradient-to-tr md:from-black/80 md:via-black/40 md:via-35% md:to-transparent md:to-65%" />
         <div className="gutter absolute inset-x-0 bottom-0 pb-14 text-white sm:pb-20 lg:pb-24">
           <p className="label mb-6 text-white/85" {...rise(300)}>Atlanta · Nationwide</p>
           <h1 className="max-w-[13ch] text-[clamp(42px,6.5vw,92px)] leading-[1.04]" {...lines(350)}>
