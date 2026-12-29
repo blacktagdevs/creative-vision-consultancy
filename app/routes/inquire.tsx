@@ -3,6 +3,7 @@ import type { Route } from './+types/inquire'
 import { InquiryEmbed } from '~/components/InquiryEmbed'
 import { PageHeader } from '~/components/PageHeader'
 import { getJson, type Service } from '~/lib/api'
+import { loadSections } from '~/lib/sections'
 import { pageMeta } from '~/lib/site'
 import { live } from '~/lib/live'
 
@@ -14,8 +15,8 @@ export const meta: Route.MetaFunction = () =>
   )
 
 async function load() {
-  const { services } = await getJson<{ services: Service[] }>('/services')
-  return { services: services.map((s) => ({ slug: s.slug, name: s.name })) }
+  const [{ services }, sections] = await Promise.all([getJson<{ services: Service[] }>('/services'), loadSections()])
+  return { services: services.map((s) => ({ slug: s.slug, name: s.name })), header: sections.inquire_header }
 }
 
 export const loader = load
@@ -34,11 +35,7 @@ export default function Inquire({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Inquire"
-        title="Let’s Begin"
-        lede="We look forward to creating something unforgettable with you."
-      />
+      <PageHeader page="inquire_header" section={loaderData.header} />
       <section className="gutter mx-auto max-w-[900px] py-10 lg:py-14">
         {chosen && (
           <p className="label mb-6 text-center">

@@ -4,6 +4,7 @@ import type { Route } from './+types/services'
 import { CapCounter } from '~/components/admin/CapCounter'
 import { ConfirmDialog } from '~/components/admin/ConfirmDialog'
 import { Notice } from '~/components/admin/Notice'
+import { PageOpeningEditor } from '~/components/admin/PageOpeningEditor'
 import { ShowOnSiteToggle } from '~/components/admin/ShowOnSiteToggle'
 import { SortableList } from '~/components/admin/SortableList'
 import { AddServiceDialog } from '~/components/admin/service/AddServiceDialog'
@@ -128,6 +129,8 @@ export default function ServicesScreen() {
           </section>
         )
       })}
+
+      <PageOpeningEditor page="services_header" name="Services" />
 
       <AddServiceDialog
         open={adding}

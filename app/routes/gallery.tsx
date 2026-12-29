@@ -8,20 +8,21 @@ import { ACCENT, accentOf } from '~/lib/accent'
 import { getJson, type GalleryWithPhotos, type PortfolioItem } from '~/lib/api'
 import { MOTION } from '~/lib/design'
 import { formatEventMonth, PORTFOLIO_CATEGORY_LABEL, paragraphs } from '~/lib/format'
+import { loadSections, OPENINGS, type PageSection } from '~/lib/sections'
 import { pageMeta } from '~/lib/site'
 import { sized } from '~/lib/image'
 import { live } from '~/lib/live'
 import { loadLivingGallery } from '~/lib/living-gallery'
 
-const INTRO =
-  'Explore a curated selection of weddings, celebrations, and social events that reflect our signature approach. Each event is designed to feel effortless for our clients and seamless for their guests.'
+export const meta: Route.MetaFunction = () => pageMeta('Gallery', OPENINGS.gallery_header.body, '/gallery')
 
-export const meta: Route.MetaFunction = () => pageMeta('Gallery', INTRO, '/gallery')
-
-async function load(): Promise<{ items: PortfolioItem[]; living: GalleryWithPhotos[] }> {
-  if (MOTION) return { items: [], living: await loadLivingGallery() }
-  const { items } = await getJson<{ items: PortfolioItem[] }>('/portfolio')
-  return { items, living: [] }
+async function load(): Promise<{ header?: PageSection; items: PortfolioItem[]; living: GalleryWithPhotos[] }> {
+  const [sections, items, living] = await Promise.all([
+    loadSections(),
+    MOTION ? [] : getJson<{ items: PortfolioItem[] }>('/portfolio').then((r) => r.items),
+    MOTION ? loadLivingGallery() : [],
+  ])
+  return { header: sections.gallery_header, items, living }
 }
 
 export const loader = load
@@ -33,11 +34,11 @@ export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
 clientLoader.hydrate = true as const
 
 export default function Gallery({ loaderData }: Route.ComponentProps) {
-  const { items, living } = loaderData
-  if (MOTION) return <LivingGallery galleries={living} />
+  const { header, items, living } = loaderData
+  if (MOTION) return <LivingGallery header={header} galleries={living} />
   return (
     <>
-      <PageHeader eyebrow="Portfolio" title="Gallery" lede={INTRO} />
+      <PageHeader page="gallery_header" section={header} />
       <section className="gutter mx-auto max-w-[1320px] py-12 lg:py-16">
         {items.length === 0 ? (
           <p className="text-center text-warm-gray-deep">New work is on its way.</p>
@@ -86,10 +87,10 @@ export default function Gallery({ loaderData }: Route.ComponentProps) {
   )
 }
 
-function LivingGallery({ galleries }: { galleries: GalleryWithPhotos[] }) {
+function LivingGallery({ header, galleries }: { header?: PageSection; galleries: GalleryWithPhotos[] }) {
   return (
     <>
-      <PageHeader eyebrow="Portfolio" title="Gallery" lede={INTRO} />
+      <PageHeader page="gallery_header" section={header} />
       <section className="gutter mx-auto max-w-[1440px] pb-24 pt-12 lg:pb-44 lg:pt-16">
         {galleries.length === 0 ? (
           <p className="text-center text-warm-gray-deep">New work is on its way.</p>

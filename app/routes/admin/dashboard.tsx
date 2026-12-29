@@ -110,7 +110,11 @@ export default function Dashboard() {
         </Card>
 
         <Card title="About page" to="/admin/about-page">
-          <p className="text-[15px] text-ink">Its three sections, including the owner’s portrait.</p>
+          <p className="text-[15px] text-ink">Its four sections, including the owner’s portrait.</p>
+        </Card>
+
+        <Card title="Inquire page" to="/admin/inquire-page">
+          <p className="text-[15px] text-ink">The words and photo above the inquiry form.</p>
         </Card>
 
         <section className="flex flex-col border border-line bg-ivory-deep p-6 md:p-8" aria-labelledby="inquiries-heading">

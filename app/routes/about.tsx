@@ -14,11 +14,16 @@ export const meta: Route.MetaFunction = () =>
     '/about'
   )
 
-// The page's three sections are hers to edit (admin → About page): wording and
-// photos, but always these three.
+// The page's sections are hers to edit (admin → About page): wording and
+// photos, but always these.
 async function load() {
   const sections = await loadSections()
-  return { story: sections.about_story, owner: sections.about_owner, culture: sections.about_culture }
+  return {
+    header: sections.about_header,
+    story: sections.about_story,
+    owner: sections.about_owner,
+    culture: sections.about_culture,
+  }
 }
 
 export const loader = load
@@ -30,13 +35,13 @@ export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
 clientLoader.hydrate = true as const
 
 export default function About({ loaderData }: Route.ComponentProps) {
-  const { story, owner, culture } = loaderData
+  const { header, story, owner, culture } = loaderData
   const storyImage = sectionImage('about_story', story)
   const ownerImage = sectionImage('about_owner', owner)
 
   return (
     <>
-      <PageHeader eyebrow="Our Story" title="About" lede="Care, precision, and respect for the story being told." />
+      <PageHeader page="about_header" section={header} />
 
       <section className="gutter mx-auto grid max-w-[1320px] items-center gap-10 py-14 md:grid-cols-2 lg:gap-24 lg:py-20">
         <Framed className="aspect-[4/5]" image={storyImage} eager />
