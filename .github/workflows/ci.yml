@@ -60,6 +60,7 @@ jobs:
       ADMIN_APP_URL: http://localhost:5173/admin
       SESSION_JWT_SECRET: ci-only-secret
       VITE_API_BASE_URL: http://localhost:8080
+      VITE_DESIGN: quiet
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

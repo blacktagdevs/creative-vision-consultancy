@@ -93,10 +93,10 @@ Two looks are built from one codebase, chosen at build time with `VITE_DESIGN` (
 
 | `VITE_DESIGN` | |
 |---|---|
-| not set | The live look, unchanged |
-| `quiet` | The same layouts with motion, and the living gallery |
+| not set | The original still look |
+| `quiet` | **Live.** The same layouts with motion, and the living gallery |
 
-Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. To put one live, set `VITE_DESIGN` in the build step of [deploy-pages.yml](.github/workflows/deploy-pages.yml), then remove the other.
+Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. The live site's version is set by `VITE_DESIGN` in [deploy-pages.yml](.github/workflows/deploy-pages.yml); remove that line to go back to the still look.
 
 **The preview service on Railway** (`cvc-quiet`) is created and updated by [scripts/deploy-previews.sh](scripts/deploy-previews.sh). It runs from the repo root using [railway.json](railway.json), with the variables `VITE_DESIGN=quiet`, `VITE_API_BASE_URL` and `BASE_PATH=/`. It only reads the public API, and sends `noindex` so search engines skip it. When a change needs both, deploy the API first: the site leaves out a section or the FAQs if the API doesn't have them yet. Unless the preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
 
