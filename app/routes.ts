@@ -31,6 +31,7 @@ export default (async () => {
       route('faqs', 'routes/admin/faqs.tsx'),
       route('home-page', 'routes/admin/home-page.tsx'),
       route('about-page', 'routes/admin/about-page.tsx'),
+      route('inquire-page', 'routes/admin/inquire-page.tsx'),
     ]),
   ]
 })() satisfies RouteConfig

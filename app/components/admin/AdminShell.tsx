@@ -10,6 +10,7 @@ const TABS = [
   { to: '/admin/faqs', label: 'FAQ', end: false },
   { to: '/admin/home-page', label: 'Home page', end: false },
   { to: '/admin/about-page', label: 'About page', end: false },
+  { to: '/admin/inquire-page', label: 'Inquire page', end: false },
 ]
 
 type Props = {

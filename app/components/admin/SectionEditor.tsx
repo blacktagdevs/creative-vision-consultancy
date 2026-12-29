@@ -90,7 +90,7 @@ export function SectionEditor({
   const headingId = `section-${section.key}`
   // On the FAQ page only the opening has a small label.
   const hasLabel = !section.key.startsWith('faq_') || section.key === 'faq_header'
-  const shortText = section.key.startsWith('faq_')
+  const shortText = section.key.startsWith('faq_') || section.key.endsWith('_header')
 
   const change = (patch: Partial<Values>) => {
     setValues((v) => ({ ...v, ...patch }))

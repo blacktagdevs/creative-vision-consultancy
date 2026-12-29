@@ -122,10 +122,13 @@ const TYPES = {
 
 const STATUS = { type: 'enum', label: 'Status', values: ['draft', 'published'] }
 
-/** The page sections she can edit, in page order; mirrored in migration 006 and app/lib/sections.ts. */
+/** The page sections she can edit, in page order; mirrored in migration 007 and app/lib/sections.ts. */
 export const SECTION_KEYS = [
-  'home_intro', 'home_approach', 'about_story', 'about_owner', 'about_culture',
+  'home_intro', 'home_approach',
+  'about_header', 'about_story', 'about_owner', 'about_culture',
+  'services_header', 'gallery_header',
   'faq_header', 'faq_general', 'faq_planning', 'faq_booking', 'faq_experience', 'faq_closing',
+  'inquire_header',
 ]
 
 /** The FAQ page's sections; each has its heading in page_sections as faq_<name>. */

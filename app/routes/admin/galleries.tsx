@@ -4,6 +4,7 @@ import type { Route } from './+types/galleries'
 import { CapCounter } from '~/components/admin/CapCounter'
 import { ConfirmDialog } from '~/components/admin/ConfirmDialog'
 import { Notice } from '~/components/admin/Notice'
+import { PageOpeningEditor } from '~/components/admin/PageOpeningEditor'
 import { ShowOnSiteToggle } from '~/components/admin/ShowOnSiteToggle'
 import { SortableList } from '~/components/admin/SortableList'
 import { AddGalleryDialog } from '~/components/admin/gallery/AddGalleryDialog'
@@ -189,6 +190,8 @@ export default function GalleriesScreen() {
           />
         )}
       </div>
+
+      <PageOpeningEditor page="gallery_header" name="Gallery" />
 
       <AddGalleryDialog open={adding} onCancel={() => setAdding(false)} onCreate={create} />
 
