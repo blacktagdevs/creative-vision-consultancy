@@ -17,7 +17,7 @@ The owner manages **services (max 10)**, **portfolio galleries (max 12, 40 photo
 2. **Visitors see it on their next page load.** Every page is prerendered, then re-fetches its content from the public API in the browser (`clientLoader` + [app/lib/live.ts](app/lib/live.ts)), the same way Craft Cart works. If the API can't be reached, the page keeps its prerendered content.
 3. **Search engines see it within a few hours.** The [deploy workflow](.github/workflows/deploy-pages.yml) rebuilds the static HTML on every push to `main` and on an hourly schedule, but GitHub delays scheduled runs under load: in practice they land every 4–8 hours. Use **Actions → Deploy site → Run workflow** to rebuild sooner. Galleries published since the last build load through the `404.html` app shell until then. If no gallery was published at build time, the build uses a browser-only gallery page ([app/routes/gallery-item-live.tsx](app/routes/gallery-item-live.tsx)), so a gallery published afterwards still opens.
 
-Nothing in Railway talks to GitHub: there's no deploy token. If the API is down during a build, the build fails and the last good deploy stays up.
+If the API is down during a build, the build fails and the last good deploy stays up.
 
 ## Local development
 
@@ -35,8 +35,7 @@ npm run dev                     # http://localhost:8080
 # Site (in another terminal, from the repo root)
 npm install
 npm run dev                     # http://localhost:5173
-npm run build                   # prerender into build/client (needs the API running)
-npm run build:pages             # exactly what GitHub Pages serves
+npm run build                   # exactly what GitHub Pages serves (needs the API running)
 npm run preview                 # serve it the way GitHub Pages does
 ```
 
@@ -76,7 +75,7 @@ Admin (magic-link session from `POST /admin/auth/request {email}`, emailed throu
 
 - **Railway** (project "CVC Backend"; live API at `https://api-production-c4eae.up.railway.app`):
   - Postgres 18 service, private network only (no public TCP proxy).
-  - `api` service, deployed with `railway up backend --path-as-root --service api`. To run one-off scripts inside it, use `railway ssh --service api node scripts/seed.js`. [backend/railway.json](backend/railway.json) runs migrations on start, and its health check is `/health`.
+  - `api` service, deployed by Railway itself on every push to `main` that changes `backend/`. Its settings live in Railway's dashboard: source this repo, branch `main`, root directory `/backend`, watch path `/backend/**`, health check path `/health`. `npm start` runs migrations first, and a deploy that fails its health check never replaces the running one. Leave "Wait for CI" off: GitHub apps on this repo leave checks queued forever, so Railway would skip every deploy. CI already runs on the pull request. To run one-off scripts inside it, use `railway ssh --service api node scripts/seed.js`.
   - Env vars are listed in [backend/.env.example](backend/.env.example). `ALLOWED_ORIGIN` takes a comma-separated list: `https://www.cvconsultancy.co,https://cvconsultancy.co`. Add an origin here before serving the site from anywhere else (an `https://*.example.com` entry matches one subdomain level). Visitors' browsers call the public API, so a missing origin means pages silently show their last-built content. `ADMIN_APP_URL` is where a login link lands: `https://www.cvconsultancy.co/admin`.
   - Admin sign-in emails go through Loops (`LOOPS_API_KEY`, `LOOPS_MAGIC_LINK_TEMPLATE_ID`; the template uses the data variable `loginUrl`). `ADMIN_EMAILS` is the allowlist: `hello@cvconsultancy.co` and `cameron@blacktagdevs.com`.
 - **Cloudflare Images:** the `CF_*` vars on Railway point at the "CVC Site" account. The two sizes were created once with `railway ssh --service api node scripts/setup-image-variants.js`. It's safe to re-run if a size changes in [backend/src/lib/images.js](backend/src/lib/images.js).
@@ -98,7 +97,7 @@ Two looks are built from one codebase, chosen at build time with `VITE_DESIGN` (
 
 Content, admin and API are shared. The motion layer is [app/lib/motion.ts](app/lib/motion.ts) and [app/motion.css](app/motion.css); visitors who ask for reduced motion get still pages. The live site's version is set by `VITE_DESIGN` in [deploy-pages.yml](.github/workflows/deploy-pages.yml); remove that line to go back to the still look.
 
-**The preview service on Railway** (`cvc-quiet`) is created and updated by [scripts/deploy-previews.sh](scripts/deploy-previews.sh). It runs from the repo root using [railway.json](railway.json), with the variables `VITE_DESIGN=quiet`, `VITE_API_BASE_URL` and `BASE_PATH=/`. It only reads the public API, and sends `noindex` so search engines skip it. When a change needs both, deploy the API first: the site leaves out a section or the FAQs if the API doesn't have them yet. Unless the preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
+**The preview service on Railway** (`cvc-quiet`) is created and updated by [scripts/deploy-previews.sh](scripts/deploy-previews.sh). It runs from the repo root with Railway's defaults (`npm run build`, `npm start`), and the variables `VITE_DESIGN=quiet`, `VITE_API_BASE_URL` and `BASE_PATH=/`. It only reads the public API, and sends `noindex` so search engines skip it. The site leaves out a section or the FAQs if the API doesn't have them yet. Unless the preview's address is in the API's `ALLOWED_ORIGIN`, it shows the content from its last build.
 
 ## Content notes
 

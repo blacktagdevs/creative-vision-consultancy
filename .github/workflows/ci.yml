@@ -82,7 +82,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Build as GitHub Pages will serve it
-        run: npm run build:pages
+        run: npm run build
         env:
           BASE_PATH: /creative-vision-consultancy/
       - name: Prerendered pages carry their content
