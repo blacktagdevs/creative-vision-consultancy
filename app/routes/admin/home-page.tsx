@@ -22,7 +22,7 @@ export default function HomePageScreen() {
         {
           key: 'home_approach',
           heading: 'The CVC Approach',
-          where: 'The dark band after the three service cards, with three points side by side.',
+          where: 'The colored band after the three service cards, with three points side by side.',
         },
       ]}
       after={(report) => <ServiceCardsEditor onDirtyChange={report} />}

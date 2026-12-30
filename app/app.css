@@ -17,6 +17,8 @@
   --color-warm-gray-deep: #6f6359;
   --color-rose: #c9a99b;
   --color-rose-deep: #a8857a;
+  /* The client's neutral, for full-width bands. Charcoal on it is 8.9:1. */
+  --color-sand: #d8b19d;
 
   /* Per-gallery accents. -tint is the background, -hover its deepened state,
      -deep the small-label tone. Charcoal on every tint is 10.6:1 or better and

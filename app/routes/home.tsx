@@ -71,7 +71,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   })
   return (
     <>
-      {/* HERO — clips from a wedding film. The words sit low and left on a
+      {/* HERO — a clip from a wedding film. The words sit low and left on a
           gradient, clear of the faces. The top scrim keeps the blended nav
           legible against a bright sky. */}
       <section ref={hero} data-hero className="relative h-svh min-h-[620px] overflow-hidden bg-charcoal">
@@ -80,9 +80,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
         <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-black/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 via-45% to-transparent to-75% md:bg-gradient-to-tr md:from-black/80 md:via-black/40 md:via-35% md:to-transparent md:to-65%" />
+        {/* On computers the words run over white jackets and dresses. */}
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-black/25 via-black/20 via-30% to-transparent to-50% md:block" />
         <div className="gutter absolute inset-x-0 bottom-0 pb-14 text-white sm:pb-20 lg:pb-24">
           <p className="label mb-6 text-white/85" {...rise(300)}>Atlanta · Nationwide</p>
-          <h1 className="max-w-[13ch] text-[clamp(42px,6.5vw,92px)] leading-[1.04]" {...lines(350)}>
+          <h1 className="max-w-[13ch] text-[clamp(42px,6.5vw,92px)] lg:text-[clamp(52px,5.1vw,92px)] leading-[1.04]" {...lines(350)}>
             <Words>
               Transforming visions into <em className="text-rose">extraordinary</em> experiences.
             </Words>

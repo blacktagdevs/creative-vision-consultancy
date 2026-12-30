@@ -2,51 +2,40 @@ import { useEffect, useRef, useState } from 'react'
 import { asset } from '~/lib/asset'
 import { isCalm } from '~/lib/motion'
 
-// The home page's opening film: three upright clips side by side, or one filling
-// the screen on phones and upright tablets. They're silent loops of about 2 MB
-// in all, kept in public/video with a still of each one's first frame. To change
-// a clip, replace its .mp4 (H.264, 720 x 1280, no sound) and its .webp still,
-// then run scripts/hero-loops.sh.
-const PANELS = [
-  { name: 'left', alt: 'A bride and groom beside a lake, her veil lifting in the wind' },
-  { name: 'middle', alt: 'The couple kissing beneath a floral arch as their bridesmaids applaud' },
-  { name: 'right', alt: 'The couple reflected in a mirror framed with flowers and their wedding party' },
-]
-// Phones and upright tablets, where three strips would be too thin. The
-// opposite of the md:landscape: classes below.
-const ONE = '(max-width: 767.98px), (orientation: portrait)'
-const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
+// The home page's opening film: one clip that fills the screen, cut wide for
+// computers and upright for phones and upright tablets. Silent loops of 2 to 3
+// MB, kept in public/video with a still of the first frame. To change one,
+// replace its .mp4 (H.264, no sound; wide 1440 x 808, tall 720 x 1280) and its
+// .webp still, then run scripts/hero-loops.sh.
+const ALT = 'A bride and groom beside a lake, her veil lifting in the wind'
+const UPRIGHT = '(max-width: 767.98px), (orientation: portrait)'
 
 const film = (name: string) => asset(`/video/${name}.mp4`)
 const loop = (name: string) => asset(`/video/${name}-loop.webp`)
 const still = (name: string) => asset(`/video/${name}.webp`)
 
 export function HeroFilm() {
-  // The stills are in the page from the start; the clips are chosen in the
-  // browser, so a phone never downloads the three it doesn't show. Visitors who
-  // ask for less motion, or less data, keep the stills.
-  const [clips, setClips] = useState<string[]>([])
+  // The still is in the page from the start; the clip is chosen in the browser,
+  // so nobody downloads the one they don't see. Visitors who ask for less
+  // motion, or less data, keep the still.
+  const [clip, setClip] = useState<'wide' | 'tall' | null>(null)
   useEffect(() => {
     const data = (navigator as { connection?: { saveData?: boolean } }).connection
     if (isCalm() || data?.saveData) return
-    const one = window.matchMedia(ONE)
-    const choose = () => setClips(one.matches ? ['tall'] : PANELS.map((p) => p.name))
+    const upright = window.matchMedia(UPRIGHT)
+    const choose = () => setClip(upright.matches ? 'tall' : 'wide')
     choose()
-    one.addEventListener('change', choose)
-    return () => one.removeEventListener('change', choose)
+    upright.addEventListener('change', choose)
+    return () => upright.removeEventListener('change', choose)
   }, [])
 
   return (
-    <div className="arrive flex h-full w-full gap-1">
-      {PANELS.map((p, i) => (
-        <div key={p.name} className={`relative h-full min-w-0 flex-1 ${i ? 'hidden md:landscape:block' : ''}`}>
-          <picture>
-            <source media={ONE} srcSet={i ? NOTHING : still('tall')} />
-            <img src={still(p.name)} alt={p.alt} className="h-full w-full object-cover" fetchPriority="high" />
-          </picture>
-          {clips[i] && <Clip key={clips[i]} name={clips[i]} />}
-        </div>
-      ))}
+    <div className="arrive relative h-full w-full">
+      <picture>
+        <source media={UPRIGHT} srcSet={still('tall')} />
+        <img src={still('wide')} alt={ALT} className="h-full w-full object-cover" fetchPriority="high" />
+      </picture>
+      {clip && <Clip key={clip} name={clip} />}
     </div>
   )
 }

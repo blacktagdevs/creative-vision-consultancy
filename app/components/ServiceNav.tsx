@@ -6,7 +6,7 @@ import { isCalm } from '~/lib/motion'
 // The services page's section menu. It sits under the page title, then stays
 // under the header while the services scroll by, marking the one on screen. It
 // is built from her services, so it follows whatever she adds, renames or hides.
-// A dark band, so it stands apart from the pale page and header.
+// A band in the client's neutral, so it stands apart from the pale page and header.
 //
 // On a wide screen it's one line of links. Phones and tablets can't fit them,
 // so there the band is a button naming the service on screen, and a tap drops
@@ -89,13 +89,13 @@ export function ServiceNav({ groups }: { groups: { label: string; services: Serv
     <>
       {/* Takes the tap that closes the list, so it doesn't also press what's behind. */}
       {open && <div className="fixed inset-0 z-10 xl:hidden" aria-hidden />}
-      <nav ref={nav} aria-label="Services on this page" className="sticky top-[var(--nav-h)] z-20 bg-charcoal text-white">
+      <nav ref={nav} aria-label="Services on this page" className="sticky top-[var(--nav-h)] z-20 bg-sand">
         <button
           type="button"
           aria-expanded={open}
           aria-controls="service-list"
           onClick={toggle}
-          className="gutter flex min-h-14 w-full items-center justify-between gap-4 text-left text-[15px] focus-visible:outline-offset-[-6px] xl:hidden"
+          className="gutter flex min-h-14 w-full items-center justify-between gap-4 text-left text-[15px] focus-visible:outline-charcoal focus-visible:outline-offset-[-6px] xl:hidden"
         >
           <span className="truncate">
             {reading && <span className="sr-only">Jump to a service. Now showing: </span>}
@@ -108,11 +108,11 @@ export function ServiceNav({ groups }: { groups: { label: string; services: Serv
         {open && (
           <div
             id="service-list"
-            className="gutter absolute inset-x-0 top-full grid max-h-[calc(100svh-var(--nav-h)-56px)] gap-x-10 gap-y-4 overflow-y-auto overscroll-contain border-t border-white/15 bg-charcoal pb-6 pt-4 sm:grid-cols-2 xl:hidden"
+            className="gutter absolute inset-x-0 top-full grid max-h-[calc(100svh-var(--nav-h)-56px)] gap-x-10 gap-y-4 overflow-y-auto overscroll-contain border-t border-charcoal/15 bg-sand pb-6 pt-4 sm:grid-cols-2 xl:hidden"
           >
             {groups.map((g) => (
               <div key={g.label}>
-                <p className="py-1.5 text-[11px] uppercase tracking-[0.22em] text-rose">{g.label}</p>
+                <p className="py-1.5 text-[11px] uppercase tracking-[0.22em] text-charcoal/80">{g.label}</p>
                 <ul aria-label={g.label}>
                   {g.services.map((s) => {
                     const on = s.slug === current
@@ -122,8 +122,8 @@ export function ServiceNav({ groups }: { groups: { label: string; services: Serv
                           to={`#${s.slug}`}
                           aria-current={on ? 'true' : undefined}
                           onClick={() => setOpen(false)}
-                          className={`-mx-3 flex min-h-11 items-center px-3 py-2 text-[16px] leading-snug focus-visible:outline-offset-[-4px] ${
-                            on ? 'bg-ivory text-charcoal' : 'text-white/90'
+                          className={`-mx-3 flex min-h-11 items-center px-3 py-2 text-[16px] leading-snug focus-visible:outline-charcoal focus-visible:outline-offset-[-4px] ${
+                            on ? 'bg-ivory text-charcoal' : ''
                           }`}
                         >
                           {shortName(s.name)}
@@ -139,7 +139,7 @@ export function ServiceNav({ groups }: { groups: { label: string; services: Serv
         <div ref={strip} className="relative hidden overflow-x-auto xl:block [mask-image:linear-gradient(90deg,transparent,#000_20px,#000_calc(100%-20px),transparent)] [scrollbar-width:none]">
           <div className="mx-auto flex w-max items-center px-4 sm:px-8">
             {groups.map((g, i) => (
-              <ul key={g.label} aria-label={g.label} className={`flex ${i > 0 ? 'ml-4 border-l border-white/25 pl-4' : ''}`}>
+              <ul key={g.label} aria-label={g.label} className={`flex ${i > 0 ? 'ml-4 border-l border-charcoal/25 pl-4' : ''}`}>
                 {g.services.map((s) => {
                   const on = s.slug === current
                   return (
@@ -147,8 +147,8 @@ export function ServiceNav({ groups }: { groups: { label: string; services: Serv
                       <Link
                         to={`#${s.slug}`}
                         aria-current={on ? 'true' : undefined}
-                        className={`flex min-h-14 items-center whitespace-nowrap px-3 text-[14px] transition-colors focus-visible:outline-offset-[-6px] ${
-                          on ? 'bg-ivory text-charcoal' : 'text-white/80 hover:text-white'
+                        className={`flex min-h-14 items-center whitespace-nowrap px-3 text-[14px] transition-colors focus-visible:outline-charcoal focus-visible:outline-offset-[-6px] ${
+                          on ? 'bg-ivory text-charcoal' : 'hover:bg-ivory/40'
                         }`}
                       >
                         {shortName(s.name)}
