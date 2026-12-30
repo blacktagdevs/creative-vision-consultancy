@@ -34,7 +34,7 @@ const WORDING: { key: SectionKey; heading: string; where: string }[] = [
   { key: 'faq_planning', heading: 'Second section', where: 'Its heading and the text under it.' },
   { key: 'faq_booking', heading: 'Third section', where: 'Its heading and the text under it.' },
   { key: 'faq_experience', heading: 'Fourth section', where: 'Its heading and the text under it.' },
-  { key: 'faq_closing', heading: 'Closing', where: 'The dark band at the end, with the “Let’s Connect” button.' },
+  { key: 'faq_closing', heading: 'Closing', where: 'The colored band at the end, with the “Let’s Connect” button.' },
 ]
 
 export default function FaqsScreen() {

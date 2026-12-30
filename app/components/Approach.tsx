@@ -9,30 +9,30 @@ import type { PageSection } from '~/lib/sections'
 // it, so nothing moves while either is on screen.
 export function Approach({ section }: { section: PageSection }) {
   return (
-    <section className="gutter bg-charcoal py-16 text-center text-ivory lg:py-24">
+    <section className="gutter bg-sand py-16 text-center lg:py-24">
       <div className="mx-auto max-w-[1320px]">
         {section.eyebrow && (
-          <p className="label mb-6 text-rose">
+          <p className="label mb-6 text-charcoal/80">
             {section.eyebrow}
           </p>
         )}
         <h2 className="mx-auto text-balance text-[clamp(32px,3.6vw,50px)] leading-[1.1]">
           <Sentences text={section.title} />
         </h2>
-        <div className="mx-auto mt-6 max-w-[62ch] space-y-4 text-balance text-[17px] leading-[1.75] text-ivory/85">
+        <div className="mx-auto mt-6 max-w-[62ch] space-y-4 text-balance text-[17px] leading-[1.75] text-charcoal/85">
           {paragraphs(section.body).map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
-        <ul className="mx-auto mt-12 grid max-w-md divide-y divide-ivory/20 md:mt-16 md:max-w-none md:grid-cols-3 md:divide-x md:divide-y-0">
+        <ul className="mx-auto mt-12 grid max-w-md divide-y divide-charcoal/20 md:mt-16 md:max-w-none md:grid-cols-3 md:divide-x md:divide-y-0">
           {section.items.map((item, i) => (
             <li key={i} className="py-9 first:pt-0 last:pb-0 md:px-8 md:py-2 md:first:pt-2 md:last:pb-2 lg:px-12">
               <div>
-                <svg viewBox="0 0 24 24" className="mx-auto h-11 w-11 text-rose" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <svg viewBox="0 0 24 24" className="mx-auto h-11 w-11" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {ICONS[i]}
                 </svg>
                 <h3 className="mt-5 text-[26px] leading-tight">{item.title}</h3>
-                <p className="mx-auto mt-3 max-w-[34ch] text-[16px] leading-[1.7] text-ivory/85">{item.text}</p>
+                <p className="mx-auto mt-3 max-w-[34ch] text-[16px] leading-[1.7] text-charcoal/85">{item.text}</p>
               </div>
             </li>
           ))}
