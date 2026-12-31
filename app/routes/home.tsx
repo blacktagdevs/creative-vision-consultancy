@@ -90,7 +90,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </Words>
           </h1>
           <div {...rise(900)}>
-            <Link to="/inquire" className="btn-outline mt-10 border-white/60 [--fill:#fff] hover:border-white hover:bg-white hover:text-charcoal sm:mt-12">
+            <Link to="/inquire" className="btn-outline mt-10 border-white/60 [--fill:#fff] [--on-fill:var(--color-charcoal)] hover:border-white hover:bg-white hover:text-charcoal sm:mt-12">
               Inquire Here
             </Link>
           </div>
